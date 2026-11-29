@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --accent: #ff6600;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-suisse-intl);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    --accent: #ff6600;
+  }
+}
+
+html,
+body {
+  /* 100vw children plus the vertical scrollbar, and the hero art pushed off
+     the right edge, can each create a horizontal scrollbar. Clip at the root
+     so no descendant can produce one. 'clip' avoids creating a scroll
+     container that would interfere with ScrollTrigger. */
+  overflow-x: clip;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Text Reveal 02: hide before JS splits and animates so the text never
+   flashes in its final state. The helper sets visibility back to visible. */
+[data-reveal-02] {
+  visibility: hidden;
+}

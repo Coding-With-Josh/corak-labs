@@ -1,0 +1,35 @@
+<svg width="855" height="703" viewBox="0 0 855 703" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_f_96_12)">
+<g filter="url(#filter1_f_96_12)">
+<rect x="-709.72" y="-861.401" width="1275.12" height="1275.12" rx="637.56" fill="#652800"/>
+</g>
+<g filter="url(#filter2_f_96_12)">
+<rect x="-979.499" y="-997" width="1275.12" height="1275.12" rx="637.56" fill="#FF6600"/>
+</g>
+<g filter="url(#filter3_f_96_12)">
+<rect x="-316.999" y="-378" width="529.2" height="529.2" rx="264.6" fill="#FFBF00"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_96_12" x="-1028.1" y="-1045.6" width="1642.1" height="1507.92" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="24.3" result="effect1_foregroundBlur_96_12"/>
+</filter>
+<filter id="filter1_f_96_12" x="-998.8" y="-1150.48" width="1853.28" height="1853.28" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="144.54" result="effect1_foregroundBlur_96_12"/>
+</filter>
+<filter id="filter2_f_96_12" x="-1266" y="-1283.5" width="1848.12" height="1848.12" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="143.25" result="effect1_foregroundBlur_96_12"/>
+</filter>
+<filter id="filter3_f_96_12" x="-405.199" y="-466.2" width="705.6" height="705.6" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="44.1" result="effect1_foregroundBlur_96_12"/>
+</filter>
+</defs>
+</svg>

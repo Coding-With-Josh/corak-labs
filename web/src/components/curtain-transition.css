@@ -1,0 +1,41 @@
+/* Curtain page transition — straight vertical panels that flip on the Y axis,
+   all together. No stagger: a stagger read as a diagonal block-by-block sweep.
+   Only transform is animated (compositor-only). */
+
+.ct_overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: none;
+  /* Edge-on blades still leave sub-pixel slivers under perspective. Hide the
+     whole overlay while idle; only reveal it during an actual transition. */
+  visibility: hidden;
+}
+
+.ct_overlay.is-active {
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.ct_columns {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+  perspective: 1200px;
+}
+
+.ct_col {
+  height: 100%;
+  background: #141314;
+  transform: rotateY(-90deg);
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct_overlay {
+    display: none;
+  }
+}
