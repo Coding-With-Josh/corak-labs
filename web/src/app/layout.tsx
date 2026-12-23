@@ -2,9 +2,17 @@ import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import CurtainTransitionProvider from "@/components/curtain-transition";
-import FloatingNavbar from "@/components/annnimate/floating-navbar/floating-navbar";
+import Navbar from "@/components/sections/navbar";
+
 import TextReveal02Runner from "@/components/text-reveal-02-runner";
-import { siteDescription, siteName, siteTitle, siteUrl, xHandle, xUrl } from "@/lib/site";
+import {
+  siteDescription,
+  siteName,
+  siteTitle,
+  siteUrl,
+  xHandle,
+  xUrl,
+} from "@/lib/site";
 import "./globals.css";
 
 // All five static weights are registered at build time (Phase 3: missing weight
@@ -125,14 +133,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col font-sans">
+        <Navbar />
         <CurtainTransitionProvider>
-          <FloatingNavbar
-            mark="C"
-            wordmark="Corak Labs"
-            links={navLinks}
-            ctaLabel="Contact"
-            ctaHref="/"
-          />
           <TextReveal02Runner>{children}</TextReveal02Runner>
         </CurtainTransitionProvider>
       </body>
