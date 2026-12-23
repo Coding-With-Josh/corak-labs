@@ -9,10 +9,10 @@ const links = [
 
 export default function Navbar() {
   return (
-    <header className="fixed inset-x-0 top-0 z-10 flex h-16 items-center justify-between bg-white px-8 py-2 font-sans text-lg leading-none tracking-tight text-black md:grid md:grid-cols-[1fr_auto_1fr] md:h-20 md:px-16 md:py-0">
+    <header className="relative inset-x-0 z-10 flex h-16 items-center justify-between bg-white px-8 py-2 font-sans text-lg leading-none tracking-tight text-black md:grid md:grid-cols-[1fr_auto_1fr] md:h-20 md:px-16 md:py-0">
       <nav aria-label="Main" className="flex gap-10 order-2 md:order-none">
         {links.map((link) => (
-          <Link key={link.href} href={link.href} className="hover:opacity-60">
+          <Link key={link.href} href={link.href} className="hover:opacity-60 transition-all active:scale-98">
             {link.label}
           </Link>
         ))}
