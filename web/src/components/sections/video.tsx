@@ -27,7 +27,7 @@ const Video = () => {
   }, [])
 
   return (
-    <section className="relative w-full">
+    <section className="relative w-full h-screen">
       <div
         ref={rootRef}
         className="media-01"
@@ -41,12 +41,6 @@ const Video = () => {
         <div className="backdrop" data-media-close aria-hidden="true" />
 
         <div className="frame">
-          <button className="close" type="button" data-media-close aria-label="Close video player">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6 6 18" />
-            </svg>
-          </button>
-
           <section className="shell" data-media-shell>
             <div className="stage" data-media-stage>
               <video
