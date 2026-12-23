@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import CurtainLink from "@/components/curtain-link";
-import { Hero } from "@/components/sections/hero";
+import Hero from "@/components/sections/hero";
 import { Goal } from "@/components/sections/goal";
 import { HowItWorks } from "@/components/sections/HOW-IT-WORKS";
 import { siteTitle } from "@/lib/site";
+import Video from "@/components/sections/video";
+import LogoCloud from "@/components/sections/logo-cloud";
 
 export const metadata: Metadata = {
   title: { absolute: siteTitle },
@@ -21,11 +23,9 @@ const pageLinks = [
 ];
 
 export default function Home() {
-  return (
-    <main className="relative flex min-h-screen w-full flex-col bg-black text-white">
-      <Hero />
-      <Goal/>
-      <HowItWorks />
-    </main>
-  );
+  return <main>
+    <Hero/>
+    <LogoCloud/>
+    <Video/>
+  </main>;
 }
