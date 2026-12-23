@@ -89,6 +89,19 @@
   user-select: none;
 }
 
+.media-01::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("/bg.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(24px);
+  transform: scale(1.15);
+  z-index: -1;
+}
+
 .media-01[hidden] {
   display: none;
 }
