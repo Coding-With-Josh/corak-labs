@@ -28,6 +28,19 @@ const suisseIntl = localFont({
   adjustFontFallback: "Arial", // Phase 2: limit CLS during swap.
 });
 
+// Book weight of Galaxie Copernicus, registered so Tailwind's font-headline
+// utility has a real self-hosted @font-face behind its CSS variable.
+const galaxieCopernicus = localFont({
+  src: "../fonts/GalaxieCopernicus-Book.ttf",
+  weight: "400",
+  style: "normal",
+  // Distinct from Tailwind's --font-headline theme token (avoids a circular var).
+  variable: "--font-galaxie-copernicus",
+  display: "swap", // Phase 2: never paint invisible text while fonts load.
+  fallback: ["Georgia", "Times New Roman", "serif"], // Phase 2: runtime asset failure.
+  adjustFontFallback: "Times New Roman", // Phase 2: limit CLS during swap.
+});
+
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
@@ -100,7 +113,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       // className keeps Suisse applied even if the Tailwind variable mapping
       // regresses; variable feeds @theme inline --font-sans.
-      className={`${suisseIntl.variable} ${suisseIntl.className} ${geistMono.variable} h-full antialiased`}
+      className={`${suisseIntl.variable} ${suisseIntl.className} ${galaxieCopernicus.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         <script

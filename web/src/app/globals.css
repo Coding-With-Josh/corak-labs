@@ -11,6 +11,9 @@
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);
   --font-sans: var(--font-suisse-intl);
+  /* Tailwind v4 emits .font-headline from this --font-* token; the fallback
+     keeps the heading serif if the next/font variable is ever missing. */
+  --font-headline: var(--font-galaxie-copernicus, Georgia, serif);
   --font-mono: var(--font-geist-mono);
 }
 
