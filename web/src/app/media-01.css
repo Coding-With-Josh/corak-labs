@@ -217,7 +217,7 @@
 .media-01 .frame {
   position: relative;
   z-index: 1;
-  width: 80vw;
+  width: 90vw;
   max-height: calc(100dvh - 32px);
   aspect-ratio: var(--video-ratio, 16 / 9);
   transition: width 520ms var(--ease-out-expo), aspect-ratio 520ms var(--ease-out-expo);
