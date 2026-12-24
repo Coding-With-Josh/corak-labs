@@ -31,6 +31,20 @@ export default function Home() {
         <Video />
         <Goal />
       </main>
+
+      <div className="progressive-blur top-blur" aria-hidden="true">
+        <div className="layer blur-1" />
+        <div className="layer blur-3" />
+        <div className="layer blur-5" />
+        <div className="layer blur-7" />
+      </div>
+
+      <div className="progressive-blur bottom-blur" aria-hidden="true">
+        <div className="layer blur-1" />
+        <div className="layer blur-3" />
+        <div className="layer blur-5" />
+        <div className="layer blur-7" />
+      </div>
     </>
   );
 }
