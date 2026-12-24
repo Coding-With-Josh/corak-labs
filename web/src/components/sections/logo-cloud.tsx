@@ -4,7 +4,7 @@ import LogoCloudBlock from '@/components/logo-cloud'
 
 export default function LogoCloud() {
   return (
-    <section className="w-full flex items-center justify-center bg-background py-12">
+    <section className="w-full flex items-center justify-center bg-background pb-8">
       <LogoCloudBlock />
     </section>
   )

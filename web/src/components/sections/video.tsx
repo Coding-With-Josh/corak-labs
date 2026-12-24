@@ -27,7 +27,7 @@ const Video = () => {
   }, [])
 
   return (
-    <section className="relative w-full h-screen">
+    <section className="relative w-full max-h-screen overflow-hidden">
       <div
         ref={rootRef}
         className="media-01"

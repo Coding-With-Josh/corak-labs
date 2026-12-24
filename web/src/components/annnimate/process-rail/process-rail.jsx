@@ -590,7 +590,7 @@ export default function ProcessRail({
                             className="prl_strip"
                           >
                             {col.glyphs.map((g) => (
-                              <span key={g} className="prl_glyph">{g}</span>
+                              <span key={g} className="prl_glyph" data-digit={g} />
                             ))}
                           </span>
                         </span>

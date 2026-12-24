@@ -177,6 +177,11 @@
   text-align: center;
 }
 
+/* Digits are presentation only, so crawlers never see them as text. */
+.prl_glyph::before {
+  content: attr(data-digit);
+}
+
 .prl_step_title {
   display: block;
   margin-top: 12px;

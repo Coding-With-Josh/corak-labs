@@ -76,6 +76,7 @@ export function media01(scope: Document | Element = document) {
         let playIconProgress = 0;
         let playIconTarget = null;
         let isMediaLoaded = false;
+        let isInline = false;
         let currentSpeed = parseSpeed(video.getAttribute("data-default-speed")) || 1;
         const volumeClasses = ["is-volume-low", "is-volume-mid", "is-volume-high"];
 
@@ -847,16 +848,20 @@ export function media01(scope: Document | Element = document) {
             root.setAttribute("aria-busy", "false");
             setTriggersExpanded(false);
 
-            closeTimer = setTimeout(() => {
-                modal.hidden = true;
-                root.classList.remove("is-closing");
+            if (!isInline) {
+                closeTimer = setTimeout(() => {
+                    modal.hidden = true;
+                    root.classList.remove("is-closing");
 
-                if (activeBeforeOpen && document.contains(activeBeforeOpen)) {
-                    activeBeforeOpen.focus({ preventScroll: true });
-                } else if (openButtons[0]) {
-                    openButtons[0].focus({ preventScroll: true });
-                }
-            }, 360);
+                    if (activeBeforeOpen && document.contains(activeBeforeOpen)) {
+                        activeBeforeOpen.focus({ preventScroll: true });
+                    } else if (openButtons[0]) {
+                        openButtons[0].focus({ preventScroll: true });
+                    }
+                }, 360);
+            } else {
+                root.classList.remove("is-closing");
+            }
         }
 
         function trapFocus(event) {
@@ -912,6 +917,8 @@ export function media01(scope: Document | Element = document) {
             if (event.key === "Escape") {
                 event.preventDefault();
                 event.stopImmediatePropagation();
+
+                if (isInline) return;
 
                 if (!speedMenu.hidden) {
                     closeSpeedMenu();
@@ -1301,6 +1308,7 @@ export function media01(scope: Document | Element = document) {
         syncPictureInPictureState();
 
         if (openButtons.length === 0) {
+            isInline = true;
             openModal();
         }
 

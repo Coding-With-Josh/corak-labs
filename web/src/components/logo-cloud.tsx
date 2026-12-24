@@ -26,7 +26,7 @@ const logos = [
 
 export default function LogoCloudBlock() {
   return (
-    <section className="flex w-full flex-col items-center justify-center bg-background px-6 py-20 text-foreground">
+    <section className="flex w-full flex-col items-center bg-background px-6 py-20 text-foreground">
       <style>{`
         @keyframes logo-cloud-marquee {
           from { transform: translateX(0); }
@@ -46,6 +46,10 @@ export default function LogoCloudBlock() {
       `}</style>
 
       <div className="w-full max-w-5xl text-center">
+        <p className="text-sm font-medium tracking-tight text-muted-foreground font-headline">
+          Trusted by leading AI companies
+        </p>
+
         <div className="logo-cloud-mask relative mt-10 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
           <div className="logo-cloud-track flex w-max items-center">
             {[...logos, ...logos].map(({ name, Icon }, index) => (
@@ -66,3 +70,4 @@ export default function LogoCloudBlock() {
     </section>
   );
 }
+
