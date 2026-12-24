@@ -1,7 +1,7 @@
-'use client'
+"use client";
 
 import Image from "next/image";
-import { useState } from 'react';
+import { useState } from "react";
 
 // Back to front, so 1-hero sits on top. Fractions approximate the original
 // 1512 × 982 design proportions while scaling with the viewport.
@@ -40,11 +40,19 @@ export default function CorakHero() {
 
       {(["left", "right"] as const).map((side) =>
         art.map((layer) => (
-          <div key={side + layer.src}
-            className={`absolute bottom-0 ${side === "left" ? "left-0" : "right-0"} ${layer[side]} ${layer.height}`}>
-            <Image src={layer.src} alt="" fill loading="eager" className="object-cover object-top" />
+          <div
+            key={side + layer.src}
+            className={`absolute bottom-0 ${side === "left" ? "left-0" : "right-0"} ${layer[side]} ${layer.height}`}
+          >
+            <Image
+              src={layer.src}
+              alt=""
+              fill
+              loading="eager"
+              className="object-cover object-top"
+            />
           </div>
-        ))
+        )),
       )}
 
       {/* Early access modal */}
@@ -54,23 +62,54 @@ export default function CorakHero() {
           onClick={() => setIsModalOpen(false)}
         >
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-black/20 backdrop-blur-xs transition-opacity"
             onClick={(e) => e.stopPropagation()}
           />
           <div
-            className="relative w-[60vw] max-w-[600px] aspect-square bg-white shadow-sm z-10 flex items-center justify-center"
+            className="relative w-[70vw] max-w-[700px] aspect-square bg-white rounded-2xl shadow-sm z-10 flex items-center justify-center"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/10 text-black flex items-center justify-center hover:bg-black/20 transition-colors"
+              className="absolute top-8 right-8 w-8 h-8 rounded-full bg-black/5 text-black/60 flex items-center justify-center cursor-pointer hover:opacity-80 active:scale-98 transition-colors"
               aria-label="Close modal"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M18 6L6 18M6 6l12 12" />
               </svg>
             </button>
+            <div className="absolute top-8 left-8 flex items-center justify-center gap-2 opacity-80">
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-black/5 text-black/60 flex items-center justify-center cursor-pointer hover:opacity-80 active:scale-98 transition-colors"
+                aria-label="Previous"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-black/5 text-black/60 flex items-center justify-center cursor-pointer hover:opacity-80 active:scale-98 transition-colors"
+                aria-label="Next"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
       )}
