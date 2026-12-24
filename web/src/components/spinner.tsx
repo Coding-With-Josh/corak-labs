@@ -3,7 +3,7 @@
 export interface SpinnerProps {
   /** Size in pixels (square). Default 40. */
   size?: number
-  /** Blade color. Default Apple gray. */
+  /** Stroke color of the arc. Default Apple gray. */
   color?: string
   /** Full rotation duration in seconds. Default 1.2. */
   speed?: number
@@ -12,11 +12,10 @@ export interface SpinnerProps {
 }
 
 /**
- * Apple-style blade spinner.
+ * Apple-style arc spinner.
  *
- * 12 rounded blades radiate from the centre and rotate as one disk.
- * CSS-only animation, no JavaScript timers. All layout math is done
- * inline so the component is self-contained and dependency-free.
+ * A single thick arc that rotates as a ring, with a trailing opacity gradient
+ * created by a dashed stroke. CSS-only animation, no JavaScript timers.
  */
 export default function Spinner({
   size = 40,
@@ -24,10 +23,11 @@ export default function Spinner({
   speed = 1.2,
   className = '',
 }: SpinnerProps) {
-  const bladeLength = size * 0.34
-  const bladeWidth = size * 0.09
-  const centre = size / 2
-  const offset = centre - bladeWidth / 2
+  const strokeWidth = size * 0.12
+  const radius = (size - strokeWidth) / 2
+  const circumference = 2 * Math.PI * radius
+  const dash = circumference * 0.4
+  const gap = circumference * 0.6
 
   return (
     <div
@@ -41,23 +41,25 @@ export default function Spinner({
         display: 'inline-block',
       } as React.CSSProperties}
     >
-      <div className="spinner-disk" style={{ animationDuration: `${speed}s` }}>
-        {[...Array(12)].map((_, i) => (
-          <div
-            key={i}
-            className="spinner-blade"
-            style={{
-              width: bladeLength,
-              height: bladeWidth,
-              backgroundColor: color,
-              borderRadius: bladeWidth / 2,
-              position: 'absolute',
-              transform: `translate(${offset}px, ${offset}px) rotate(${i * 30}deg)`,
-              transformOrigin: 'left center',
-            }}
-          />
-        ))}
-      </div>
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 100 100"
+        className="spinner-svg"
+        style={{ animationDuration: `${speed}s` }}
+      >
+        <circle
+          cx="50"
+          cy="50"
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth={strokeWidth}
+          strokeDasharray={`${dash} ${gap}`}
+          strokeLinecap="round"
+          className="spinner-arc"
+        />
+      </svg>
     </div>
   )
 }

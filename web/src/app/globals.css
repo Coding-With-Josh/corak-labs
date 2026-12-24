@@ -307,23 +307,19 @@ body {
   height: 120px;
 }
 
-/* Apple-style blade spinner */
+/* Apple-style arc spinner */
 .spinner {
   position: relative;
   color: var(--spinner-color);
 }
 
-.spinner-disk {
-  position: absolute;
-  inset: 0;
+.spinner-svg {
   animation: spinner-spin var(--spinner-speed) linear infinite;
 }
 
-.spinner-blade {
-  position: absolute;
-  background: currentColor;
-  border-radius: var(--spinner-blade-width, 2px);
-  transform-origin: left center;
+.spinner-arc {
+  stroke: var(--spinner-color);
+  transform-origin: center;
 }
 
 @keyframes spinner-spin {
