@@ -7,6 +7,7 @@ import { HowItWorks } from "@/components/sections/HOW-IT-WORKS";
 import { siteTitle } from "@/lib/site";
 import Video from "@/components/sections/video";
 import LogoCloud from "@/components/sections/logo-cloud";
+import CorakFooter from "@/components/sections/footer";
 
 export const metadata: Metadata = {
   title: { absolute: siteTitle },
@@ -30,6 +31,7 @@ export default function Home() {
         <LogoCloud />
         <Video />
         <Goal />
+        <CorakFooter />
       </main>
 
       <div className="progressive-blur top-blur" aria-hidden="true">
