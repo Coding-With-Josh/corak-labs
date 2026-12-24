@@ -30,10 +30,10 @@ export default function Navbar() {
       </Link>
       <Link
         href="mailto:hello@coraklabs.com"
-        className="hidden justify-self-end flex items-center gap-2 underline underline-offset-2 hover:opacity-60 transition-all active:scale-98 md:block"
+        className="hidden justify-self-end flex items-center gap-2 underline underline-offset-2 hover:opacity-60 transition-all active:scale-98 md:inline-flex"
       >
         hello@coraklabs.com
-        <RiExternalLinkLine size={16} className="shrink-0" />
+        {/* <RiExternalLinkLine size={18} className="shrink-0" /> */}
       </Link>
     </header>
   );
