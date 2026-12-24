@@ -44,7 +44,7 @@ export default function CorakFooter() {
               <ul className="space-y-2 text-lg tracking-tight">
                 {column.links.map((link) => (
                   <li key={link.label}>
-                    <Link href={link.href} className="hover:opacity-60">
+                    <Link href={link.href} className="hover:opacity-60" target="_blank" rel="noopener noreferrer">
                       {link.label}
                     </Link>
                   </li>
@@ -63,7 +63,7 @@ export default function CorakFooter() {
         <Image src="/2-hero.svg" alt="" fill className="object-cover" />
       </div>
 
-      <div className="relative z-10 mt-auto px-6 pb-7 pt-16 md:px-9">
+      <div className="relative z-10 mt-auto px-6 bottom-[-3rem] pb-7 pt-16 md:px-9">
         <Image
           src="/footer-lockup.svg"
           alt="Corak Labs"

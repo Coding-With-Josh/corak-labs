@@ -8,6 +8,8 @@ import { siteTitle } from "@/lib/site";
 import Video from "@/components/sections/video";
 import LogoCloud from "@/components/sections/logo-cloud";
 import CorakFooter from "@/components/sections/footer";
+import Navbar from "@/components/sections/navbar";
+import Intro from "@/components/intro";
 
 export const metadata: Metadata = {
   title: { absolute: siteTitle },
@@ -27,6 +29,8 @@ export default function Home() {
   return (
     <>
       <main>
+        <Intro />
+        <Navbar/>
         <Hero />
         <LogoCloud />
         <Video />

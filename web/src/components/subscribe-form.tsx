@@ -65,7 +65,7 @@ export default function SubscribeForm() {
           className="flex h-14 min-w-fit cursor-pointer items-center justify-center rounded-full bg-black px-6 text-xl tracking-tight text-white transition-all hover:bg-neutral-800 active:scale-98 disabled:opacity-60 md:px-10 md:text-2xl"
         >
           {pending ? (
-            <Spinner type="apple" size="sm" variant="chrome" />
+            <Spinner type="apple" size="lg" variant="chrome" />
           ) : showSuccess ? (
             <TextMorph>Done</TextMorph>
           ) : (

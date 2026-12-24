@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "registry": "https://ui.intellihelper.in/r",
+  "components": {
+    "utils": {
+      "name": "utils",
+      "files": [
+        {
+          "path": "lib/utils.ts",
+          "hash": "4c7dfa09f65619a536ddad99be751b0459ef48e86b29816cdf45324a60b88cb2"
+        },
+        {
+          "path": "lib/focus-ring.ts",
+          "hash": "cccd2ce45534a5b5bafc3ff5a1aaa6cc1880e63aa4e34ac7ae42491dadc993a6"
+        }
+      ],
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "installedAt": "2026-12-24T22:32:33.294Z",
+      "updatedAt": "2026-12-24T22:32:33.294Z"
+    },
+    "spinner": {
+      "name": "spinner",
+      "files": [
+        {
+          "path": "components/ui/spinner.tsx",
+          "hash": "ad12c2298d790fc6c42e357a34f67cf39ef8527a9e3d8106d71a294ab64ade71"
+        }
+      ],
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "installedAt": "2026-12-24T22:32:33.527Z",
+      "updatedAt": "2026-12-24T22:32:33.527Z"
+    }
+  }
+}

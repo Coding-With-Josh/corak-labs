@@ -25,6 +25,7 @@ export default function Navbar() {
           width={108}
           height={32}
           loading="eager"
+          data-intro-logo
           className="h-auto w-24 md:w-20"
         />
       </Link>

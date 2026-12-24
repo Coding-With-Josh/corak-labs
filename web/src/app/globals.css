@@ -27,6 +27,15 @@
     }
 }
 
+/* Append to globals.css */
+@keyframes intro-letter { from { opacity: 0; filter: blur(6px); } }
+@keyframes intro-rise { from { transform: translateY(100%); } }
+.intro-letter { animation: intro-letter 0.35s ease-out backwards; }
+.intro-rise { animation: intro-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+/* Hold the page's entrance while the logo is still being drawn. */
+body:has([data-intro-overlay]) :is(.intro-letter, .intro-rise) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .intro-letter, .intro-rise { animation: none; } }
+
 html,
 body {
     /* 100vw children plus the vertical scrollbar, and the hero art pushed off

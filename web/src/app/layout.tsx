@@ -133,10 +133,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col font-sans">
-        <Navbar />
+        {/* <Navbar />
         <CurtainTransitionProvider>
           <TextReveal02Runner>{children}</TextReveal02Runner>
-        </CurtainTransitionProvider>
+        </CurtainTransitionProvider> */}
+        {children}
       </body>
     </html>
   );
