@@ -306,24 +306,3 @@ body {
 .progressive-blur {
   height: 120px;
 }
-
-/* Apple-style arc spinner */
-.spinner {
-  position: relative;
-  color: var(--spinner-color);
-}
-
-.spinner-svg {
-  animation: spinner-spin var(--spinner-speed) linear infinite;
-}
-
-.spinner-arc {
-  stroke: var(--spinner-color);
-  transform-origin: center;
-}
-
-@keyframes spinner-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
