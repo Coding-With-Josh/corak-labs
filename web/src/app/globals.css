@@ -47,9 +47,7 @@ body {
     visibility: hidden;
 }
 
-/* Progressive Blur — fixed backdrop-blur edges, CSS-only, no JS.
-   Reduced to 4 layers per edge (from 8) to lower per-frame paint cost
-   during scroll. GPU promotion hints added on every layer. */
+/* Progressive Blur — fixed backdrop-blur edges, CSS-only, no JS */
 .progressive-blur {
   position: fixed;
   z-index: 10;
@@ -74,8 +72,6 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  will-change: transform;
-  transform: translateZ(0);
 }
 
 .progressive-blur .blur-1 {
@@ -91,6 +87,22 @@ body {
     var(--blur-direction),
     transparent 87.5%,
     #000 100%
+  );
+}
+
+.progressive-blur .blur-2 {
+  z-index: 2;
+  -webkit-backdrop-filter: blur(0.15625px);
+  backdrop-filter: blur(0.15625px);
+  -webkit-mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 75%,
+    #000 87.5% 100%
+  );
+  mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 75%,
+    #000 87.5% 100%
   );
 }
 
@@ -112,6 +124,24 @@ body {
   );
 }
 
+.progressive-blur .blur-4 {
+  z-index: 4;
+  -webkit-backdrop-filter: blur(0.625px);
+  backdrop-filter: blur(0.625px);
+  -webkit-mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 50%,
+    #000 62.5% 75%,
+    transparent 87.5%
+  );
+  mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 50%,
+    #000 62.5% 75%,
+    transparent 87.5%
+  );
+}
+
 .progressive-blur .blur-5 {
   z-index: 5;
   -webkit-backdrop-filter: blur(1.25px);
@@ -127,6 +157,24 @@ body {
     transparent 37.5%,
     #000 50% 62.5%,
     transparent 75%
+  );
+}
+
+.progressive-blur .blur-6 {
+  z-index: 6;
+  -webkit-backdrop-filter: blur(2.5px);
+  backdrop-filter: blur(2.5px);
+  -webkit-mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 25%,
+    #000 37.5% 50%,
+    transparent 62.5%
+  );
+  mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 25%,
+    #000 37.5% 50%,
+    transparent 62.5%
   );
 }
 
@@ -148,8 +196,102 @@ body {
   );
 }
 
+.progressive-blur .blur-8 {
+  z-index: 8;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 0%,
+    #000 12.5% 25%,
+    transparent 37.5%
+  );
+  mask-image: linear-gradient(
+    var(--blur-direction),
+    transparent 0%,
+    #000 12.5% 25%,
+    transparent 37.5%
+  );
+}
+
 @media (max-width: 680px) {
   .progressive-blur {
     height: 160px;
   }
+}
+
+/* Progressive Blur — optimised paint area (appended after base rules).
+   Each layer shrinks to the band its mask actually shows, so the total
+   blurred area drops to about a third of the full-height version.
+   Mask stops are re-expressed relative to the smaller boxes so they land
+   on the same pixels. All eight layers per edge are kept; blur values
+   and mask stops are preserved visually. */
+
+.progressive-blur .layer {
+  height: var(--size);
+}
+
+.progressive-blur.top-blur .layer {
+  top: var(--start);
+  bottom: auto;
+}
+
+.progressive-blur.bottom-blur .layer {
+  bottom: var(--start);
+  top: auto;
+}
+
+.progressive-blur .blur-1 {
+  --start: 87.5%;
+  --size: 12.5%;
+}
+
+.progressive-blur .blur-2 {
+  --start: 75%;
+  --size: 25%;
+}
+
+.progressive-blur .blur-3 {
+  --start: 62.5%;
+  --size: 37.5%;
+}
+
+.progressive-blur .blur-4 {
+  --start: 50%;
+  --size: 37.5%;
+}
+
+.progressive-blur .blur-5 {
+  --start: 37.5%;
+  --size: 37.5%;
+}
+
+.progressive-blur .blur-6 {
+  --start: 25%;
+  --size: 37.5%;
+}
+
+.progressive-blur .blur-7 {
+  --start: 12.5%;
+  --size: 37.5%;
+}
+
+.progressive-blur .blur-8 {
+  --start: 0%;
+  --size: 37.5%;
+}
+
+.progressive-blur .blur-1 {
+  -webkit-mask-image: linear-gradient(var(--blur-direction), transparent 0%, #000 100%);
+  mask-image: linear-gradient(var(--blur-direction), transparent 0%, #000 100%);
+}
+
+.progressive-blur .blur-2 {
+  -webkit-mask-image: linear-gradient(var(--blur-direction), transparent 0%, #000 50% 100%);
+  mask-image: linear-gradient(var(--blur-direction), transparent 0%, #000 50% 100%);
+}
+
+.progressive-blur :is(.blur-3, .blur-4, .blur-5, .blur-6, .blur-7, .blur-8) {
+  -webkit-mask-image: linear-gradient(var(--blur-direction), transparent 0%, #000 33.333% 66.667%, transparent 100%);
+  mask-image: linear-gradient(var(--blur-direction), transparent 0%, #000 33.333% 66.667%, transparent 100%);
 }
