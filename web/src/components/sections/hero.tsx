@@ -1,5 +1,7 @@
+'use client'
+
 import Image from "next/image";
-import Link from "next/link";
+import { useState } from 'react';
 
 // Back to front, so 1-hero sits on top. Fractions approximate the original
 // 1512 × 982 design proportions while scaling with the viewport.
@@ -10,6 +12,8 @@ const art = [
 ];
 
 export default function CorakHero() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   return (
     <section className="relative h-screen overflow-hidden bg-white font-sans text-black max-md:min-h-160">
       {/* guide lines */}
@@ -25,10 +29,13 @@ export default function CorakHero() {
           <br className="max-md:hidden" />
           systems through pattern recognition, assimilation and retention.
         </p>
-        <Link href="#early-access"
-          className="active:scale-98 transition-all mt-10 flex h-12 min-w-fit px-6 items-center justify-center rounded-full bg-black text-xl tracking-tight text-white hover:bg-neutral-800 max-md:mt-7 max-md:h-14 max-md:w-56 max-md:text-base">
+        <button
+          type="button"
+          onClick={() => setIsModalOpen(true)}
+          className="active:scale-98 transition-all mt-10 flex h-12 min-w-fit px-6 items-center justify-center rounded-full bg-black text-xl tracking-tight text-white hover:bg-neutral-800 max-md:mt-7 max-md:h-14 max-md:w-56 max-md:text-base"
+        >
           Get early access
-        </Link>
+        </button>
       </div>
 
       {(["left", "right"] as const).map((side) =>
@@ -38,6 +45,34 @@ export default function CorakHero() {
             <Image src={layer.src} alt="" fill loading="eager" className="object-cover object-top" />
           </div>
         ))
+      )}
+
+      {/* Early access modal */}
+      {isModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center"
+          onClick={() => setIsModalOpen(false)}
+        >
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
+            onClick={(e) => e.stopPropagation()}
+          />
+          <div
+            className="relative w-[60vw] max-w-[600px] aspect-square bg-white shadow-sm z-10 flex items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/10 text-black flex items-center justify-center hover:bg-black/20 transition-colors"
+              aria-label="Close modal"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
       )}
     </section>
   );
