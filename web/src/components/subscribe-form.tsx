@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { subscribe } from "@/app/actions/subscribe";
 
 import Spinner from "@/components/spinner";
+import { TextMorph } from "@/components/core/text-morph";
 
 export default function SubscribeForm() {
   const [state, action, pending] = useActionState(subscribe, null);
@@ -66,9 +67,9 @@ export default function SubscribeForm() {
           {pending ? (
             <Spinner size={18} color="#ffffff" speed={0.8} />
           ) : showSuccess ? (
-            "Done"
+            <TextMorph>Done</TextMorph>
           ) : (
-            "Subscribe"
+            <TextMorph>Subscribe</TextMorph>
           )}
         </button>
       </form>
