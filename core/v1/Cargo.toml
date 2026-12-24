@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/prar-core",
+  "crates/prar-bench",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "UNLICENSED"
+publish = false
+
+[workspace.dependencies]
+prar-core = { path = "crates/prar-core" }
