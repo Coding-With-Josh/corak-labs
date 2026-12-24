@@ -1,13 +1,39 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { subscribe } from "@/app/actions/subscribe";
 
 import Spinner from "@/components/spinner";
 
 export default function SubscribeForm() {
   const [state, action, pending] = useActionState(subscribe, null);
-  const done = state?.ok === true;
+  const [showSuccess, setShowSuccess] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+
+    if (state?.ok === true) {
+      setShowSuccess(true);
+      timerRef.current = setTimeout(() => {
+        setShowSuccess(false);
+        timerRef.current = null;
+      }, 3000);
+    } else if (state?.ok === false) {
+      setShowSuccess(false);
+    }
+  }, [state]);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   return (
     <>
@@ -34,12 +60,12 @@ export default function SubscribeForm() {
         />
         <button
           type="submit"
-          disabled={pending || done}
+          disabled={pending || showSuccess}
           className="flex h-14 min-w-fit cursor-pointer items-center justify-center rounded-full bg-black px-6 text-xl tracking-tight text-white transition-all hover:bg-neutral-800 active:scale-98 disabled:opacity-60 md:px-10 md:text-2xl"
         >
           {pending ? (
             <Spinner size={18} color="#ffffff" speed={0.8} />
-          ) : done ? (
+          ) : showSuccess ? (
             "Done"
           ) : (
             "Subscribe"
