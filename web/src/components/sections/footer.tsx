@@ -50,7 +50,7 @@ export default function CorakFooter() {
             />
             <button
               type="submit"
-              className="rounded-full bg-black px-6 py-3 text-base text-white hover:bg-neutral-800 md:px-10 md:py-4 md:text-2xl"
+              className="active:scale-98 transition-all flex min-w-fit h-12 px-6 items-center justify-center rounded-full bg-black text-xl tracking-tight text-white hover:bg-neutral-800 md:px-10 md:text-2xl"
             >
               Subscribe
             </button>
@@ -79,10 +79,10 @@ export default function CorakFooter() {
 
       {/* artwork */}
       <div className="absolute bottom-0 left-0 h-40 w-2/7 lg:h-118">
-        <Image src="/1-hero.svg" alt="" fill className="object-cover" />
+        <Image src="/1-hero.svg" alt="" fill className="object-cover transform rotate-180" />
       </div>
       <div className="absolute bottom-0 right-0 h-32 w-1/6 lg:h-94">
-        <Image src="/3-hero.svg" alt="" fill className="object-cover" />
+        <Image src="/2-hero.svg" alt="" fill className="object-cover" />
       </div>
 
       <div className="relative z-10 mt-auto px-6 pb-7 pt-16 md:px-9">

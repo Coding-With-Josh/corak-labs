@@ -29,9 +29,23 @@ export default function Navbar() {
       </Link>
       <Link
         href="mailto:hello@coraklabs.com"
-        className="hidden justify-self-end underline underline-offset-2 hover:opacity-60 md:block"
+        className="hidden justify-self-end flex items-center gap-2 underline underline-offset-2 hover:opacity-60 transition-all active:scale-98 md:block"
       >
         hello@coraklabs.com
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="shrink-0"
+        >
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          <polyline points="18 6 12 2 6 6" />
+        </svg>
       </Link>
     </header>
   );
