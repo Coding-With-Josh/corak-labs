@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
 import { joinWaitlist } from "@/app/actions/join-waitlist";
 
 const STEPS = [
@@ -79,7 +78,7 @@ export default function EarlyAccess() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mt-10 flex h-12 min-w-fit cursor-pointer items-center justify-center rounded-full bg-black px-6 text-xl tracking-tight text-white transition-all hover:bg-neutral-800 active:scale-98 max-md:mt-7 max-md:h-14 max-md:w-56 max-md:text-base"
+        className="mt-10 flex h-12 min-w-fit cursor-pointer items-center justify-center rounded-full bg-black px-6 text-xl tracking-tight text-white transition-all hover:bg-neutral-800 active:scale-98 max-md:mt-7 max-md:h-14 max-md:w-56 max-md:scale-85"
       >
         Get early access
       </button>
@@ -88,7 +87,7 @@ export default function EarlyAccess() {
   );
 }
 
-function EarlyAccessModal({ onClose }: { onClose: () => void }) {
+export function EarlyAccessModal({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState(0);
   const [leaving, setLeaving] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -152,12 +151,12 @@ function EarlyAccessModal({ onClose }: { onClose: () => void }) {
         </div>
       )}
 
-      <div className="ea-panel relative flex h-160 max-h-full w-full max-w-2xl flex-col items-center rounded-2xl bg-white p-8 max-md:p-4 text-center text-black shadow-sm">
-        <div className="absolute max-md:left-4 max-md:top-4 left-8 top-8 flex gap-2">
+      <div className="ea-panel relative flex h-160 max-h-full w-full max-w-2xl flex-col items-center rounded-2xl bg-white p-8 text-center text-black shadow-sm">
+        <div className="absolute left-8 top-8 flex gap-2">
           <button type="button" className={round} aria-label="Previous" disabled={step === 0 || done || sending} onClick={() => go(step - 1)}><Icon d="M15 18l-6-6 6-6" /></button>
           <button type="button" className={round} aria-label="Next" disabled={done || !valid || step === STEPS.length - 1} onClick={next}><Icon d="M9 18l6-6-6-6" /></button>
         </div>
-        <button type="button" className={`absolute max-md:right-4 max-md:top-4 right-8 top-8 ${round}`} aria-label="Close" onClick={close}><Icon d="M18 6L6 18M6 6l12 12" /></button>
+        <button type="button" className={`absolute right-8 top-8 ${round}`} aria-label="Close" onClick={close}><Icon d="M18 6L6 18M6 6l12 12" /></button>
 
         <div className="h-8 text-xs text-neutral-400">
           {step > 0 && (
@@ -171,8 +170,9 @@ function EarlyAccessModal({ onClose }: { onClose: () => void }) {
         <div key={step} className={`flex w-full flex-1 flex-col items-center justify-center ${leaving ? "ea-exit" : ""}`}>
           {done ? (
             <>
-              {/* square, cut corner, octagon: one shape per step */}
-              <Image src="/logo.svg" alt="" width={108} height={32} className="ea-mark h-auto w-32" style={delay(350)} />
+              <div className="ea-pop flex size-10 items-center justify-center rounded-full bg-green-500 text-white" style={delay(500)}>
+                <Icon d="M5 13l4 4L19 7" />
+              </div>
               <h2 className="mt-4 text-2xl tracking-tight"><Reveal text="Woohoo!" start={700} /></h2>
               <p className="ea-reveal mt-3 max-w-sm text-sm text-neutral-500" style={delay(850)}>
                 You&apos;re on the waitlist now. If you don&apos;t see an email from us, check spam or search for hello@coraklabs.com.
@@ -230,7 +230,9 @@ function EarlyAccessModal({ onClose }: { onClose: () => void }) {
 
         <p className="flex items-center gap-2 text-xs text-neutral-500">
           {done ? (
-            <span className="ea-pop ea-octagon size-3 bg-orange-500" />
+            <span className="ea-pop flex size-4 items-center justify-center rounded-full bg-green-500 text-white">
+              <Icon d="M5 13l4 4L19 7" />
+            </span>
           ) : (
             <svg viewBox="0 0 16 16" className={`size-4 -rotate-90 ${sending ? "animate-spin" : ""}`} fill="none" strokeWidth="2" aria-hidden="true">
               <circle cx="8" cy="8" r="6" className="stroke-neutral-200" />
