@@ -4,6 +4,7 @@ import { siteUrl } from "@/lib/site";
 const routes = [
   "",
   "/corak-rex",
+  "/company",
   "/research",
   "/about",
   "/privacy-policy",
