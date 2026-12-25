@@ -869,6 +869,7 @@
     --bottom: 14px;
     --timeline-bottom: 48px;
     padding: 14px;
+    max-height: 100dvh;
   }
 
   .media-01 .frame {

@@ -152,12 +152,12 @@ function EarlyAccessModal({ onClose }: { onClose: () => void }) {
         </div>
       )}
 
-      <div className="ea-panel relative flex h-160 max-h-full w-full max-w-2xl flex-col items-center rounded-2xl bg-white p-8 text-center text-black shadow-sm">
-        <div className="absolute left-8 top-8 flex gap-2">
+      <div className="ea-panel relative flex h-160 max-h-full w-full max-w-2xl flex-col items-center rounded-2xl bg-white p-8 max-md:p-4 text-center text-black shadow-sm">
+        <div className="absolute max-md:left-4 max-md:top-4 left-8 top-8 flex gap-2">
           <button type="button" className={round} aria-label="Previous" disabled={step === 0 || done || sending} onClick={() => go(step - 1)}><Icon d="M15 18l-6-6 6-6" /></button>
           <button type="button" className={round} aria-label="Next" disabled={done || !valid || step === STEPS.length - 1} onClick={next}><Icon d="M9 18l6-6-6-6" /></button>
         </div>
-        <button type="button" className={`absolute right-8 top-8 ${round}`} aria-label="Close" onClick={close}><Icon d="M18 6L6 18M6 6l12 12" /></button>
+        <button type="button" className={`absolute max-md:right-4 max-md:top-4 right-8 top-8 ${round}`} aria-label="Close" onClick={close}><Icon d="M18 6L6 18M6 6l12 12" /></button>
 
         <div className="h-8 text-xs text-neutral-400">
           {step > 0 && (
