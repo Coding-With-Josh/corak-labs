@@ -10,10 +10,10 @@ export async function joinWaitlist(input: { email: string; name: string; linkedi
 
   const resend = new Resend(process.env.RESEND_API_KEY);
 
+  // Try to fetch the waitlist template; non-blocking if it doesn't exist.
   const template = await resend.templates.get("5e4d5e4d-5e4d-5e4d-5e4d-5e4d5e4d5e4d");
   if (template.error) {
     console.error(template.error);
-    return { ok: false };
   }
 
   return { ok: true };
