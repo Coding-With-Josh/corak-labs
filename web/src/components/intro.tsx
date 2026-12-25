@@ -33,7 +33,7 @@ export default function Intro() {
   const mark = useRef<SVGSVGElement>(null);
 
   const finish = () => {
-    sessionStorage.setItem("corak-intro", "seen");
+    // sessionStorage.setItem("corak-intro", "seen");
     setPhase("done");
   };
 
