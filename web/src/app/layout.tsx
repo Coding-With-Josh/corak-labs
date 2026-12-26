@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import CurtainTransitionProvider from "@/components/curtain-transition";
@@ -14,6 +16,8 @@ import {
   xUrl,
 } from "@/lib/site";
 import "./globals.css";
+import "lenis/dist/lenis.css";
+import SmoothScroll from "@/components/smooth-scroll";
 
 // All five static weights are registered at build time (Phase 3: missing weight
 // would force synthetic bolding for  used on the landing page).
@@ -75,17 +79,17 @@ export const metadata: Metadata = {
     locale: "en_US",
     images: [
       {
-        url: "/og.png",
+        url: "/og.jpg",
         width: 1200,
         height: 630,
-        alt: "Corak Labs social preview",
+        alt: siteTitle,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
     site: xHandle,
-    images: ["/og.png"],
+    images: ["/og.jpg"],
   },
   robots: {
     index: true,
@@ -104,7 +108,7 @@ const jsonLd = {
       name: siteName,
       url: siteUrl,
       logo: `${siteUrl}/logo.svg`,
-      description: siteDescription,
+      description: `Corak Labs is an AI research lab building a new intelligence model for AI. ${siteDescription}`,
       sameAs: [xUrl],
     },
     {
@@ -132,12 +136,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col font-sans">
+      <body className="min-h-full flex flex-col font-sans bg-white">
         {/* <Navbar />
         <CurtainTransitionProvider>
           <TextReveal02Runner>{children}</TextReveal02Runner>
         </CurtainTransitionProvider> */}
-        {children}
+        {/* Site-wide lagged Lenis scroll, including the root page. */}
+        <SmoothScroll>{children}</SmoothScroll>
+        {/* First-party Vercel telemetry (client components); all routes inherit via root layout. */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

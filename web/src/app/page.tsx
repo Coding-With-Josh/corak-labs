@@ -4,7 +4,7 @@ import CurtainLink from "@/components/curtain-link";
 import Hero from "@/components/sections/hero";
 import { Goal } from "@/components/sections/goal";
 import { HowItWorks } from "@/components/sections/HOW-IT-WORKS";
-import { siteTitle } from "@/lib/site";
+import { siteDescription, siteTitle } from "@/lib/site";
 import Video from "@/components/sections/video";
 import LogoCloud from "@/components/sections/logo-cloud";
 import CorakFooter from "@/components/sections/footer";
@@ -13,17 +13,10 @@ import Intro from "@/components/intro";
 
 export const metadata: Metadata = {
   title: { absolute: siteTitle },
-  description:
-    "Corak Labs builds AI that recognizes, understands and remembers patterns in human behavior, and is making Corak Rex for iOS first.",
+  description: siteDescription,
   alternates: { canonical: "/" },
 };
 
-const pageLinks = [
-  { label: "Corak Rex", href: "/corak-rex" },
-  { label: "Research", href: "/research" },
-  { label: "About", href: "/about" },
-  { label: "Privacy Policy", href: "/privacy-policy" },
-];
 
 export default function Home() {
   return (

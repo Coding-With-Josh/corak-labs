@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Corak Labs is an AI research lab building systems that understand human behavior through pattern recognition.",
+    "Corak Labs is an AI research lab building a new intelligence model for AI.",
   alternates: { canonical: "/about" },
 };
 
