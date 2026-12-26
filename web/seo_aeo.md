@@ -1,162 +1,132 @@
 # SEO / AEO audit — Corak Labs website
 
 Audit date: 2026-12-26
-Scope: `web/` (Next.js App Router codebase, `next@16.4.6`, React 19). This is a code-level audit; Vercel dashboard settings, live redirect behavior, Search Console, and real crawl/index status are not verifiable from this repo.
+Scope: `web/` (Next.js App Router codebase, `next@16.4.6`, React 19). Code-level audit only. Vercel dashboard settings, live redirect behavior, Search Console, and real crawl/index status are not verifiable from this repo.
 
-## Snapshot
+## Site identity (from code)
 
-- Domain (in code): `https://coraklabs.com` (`web/src/lib/site.ts`)
-- Brand/site name: `Corak Labs`
+- Domain: `https://coraklabs.com` (`web/src/lib/site.ts`)
+- Site name: `Corak Labs`
 - Default title: `Corak Labs: Pattern Recognition for AI`
-- Stack signals relevant to SEO: Next.js App Router metadata API, static prerendered routes (`pnpm build` shows static routes), local fonts with `display: swap`, Vercel Analytics + Speed Insights wired in root layout.
-- Main AEO surface today: Organization/WebSite JSON-LD, clear homepage H1/description, and crawlable static HTML. No FAQ/Article/Product schema, no `llms.txt`.
+- Default description: `Corak Labs is an AI research lab building systems that recognize, understand and remember patterns in human behavior. Join the waitlist for Corak Rex.` (`siteDescription`)
+- X URL: `https://x.com/coraklabs`
+- X handle: `@coraklabs`
+- Contact email exposed in UI: `hello@coraklabs.com`
 
-## What is working
+## Global SEO metadata (`web/src/app/layout.tsx`)
 
-### Global metadata (`web/src/app/layout.tsx`)
-- `metadataBase` is set to `https://coraklabs.com`.
-- Title template is set: default `Corak Labs: Pattern Recognition for AI`, template `%s | Corak Labs`.
-- Global `description` is set.
-- Canonical is set globally to `/` (resolved against `metadataBase`).
-- Open Graph defaults are set: `siteName`, `type: website`, `locale: en_US`, default image `/og.png` (1200x630, alt "Corak Labs social preview").
-- Twitter defaults are set: `summary_large_image`, `site: @coraklabs`, image `/og.png`.
-- Robots metadata allows indexing/following (`index: true`, `follow: true`).
-- `lang="en"` on `<html>`.
-- Favicon is declared (`/favicon.ico`) and present.
+- `metadataBase`: `new URL("https://coraklabs.com")`
+- Title:
+  - default: `Corak Labs: Pattern Recognition for AI`
+  - template: `%s | Corak Labs`
+- Description: global `siteDescription`
+- Canonical (global): `/`
+- Open Graph:
+  - `siteName`: `Corak Labs`
+  - `type`: `website`
+  - `locale`: `en_US`
+  - image: `/og.png` (1200x630, alt `Corak Labs social preview`)
+- Twitter:
+  - `card`: `summary_large_image`
+  - `site`: `@coraklabs`
+  - image: `/og.png`
+- Robots metadata: `index: true`, `follow: true`
+- Icons: `icon: /favicon.ico` (`web/src/app/favicon.ico` present)
+- HTML lang: `en`
+- Body classes include `font-sans bg-white`; root layout renders site-wide `SmoothScroll`, `Analytics`, and `SpeedInsights`
 
-### Structured data (AEO/SEO)
-- JSON-LD is injected in root layout as `Organization` + `WebSite`:
-  - Organization: name, url, logo (`https://coraklabs.com/logo.svg`), description, `sameAs` (`https://x.com/coraklabs`).
-  - WebSite: name, url.
-- JSON-LD is serialized with `<` escaped as `\u003c` before `dangerouslySetInnerHTML` (safe script embedding practice).
+## Structured data / AEO
 
-### Crawl/index controls
-- `web/src/app/robots.ts` allows all user agents (`*`) for `/` and explicitly allows `GPTBot`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`.
-- Robots references sitemap at `https://coraklabs.com/sitemap.xml`.
-- `web/src/app/sitemap.ts` includes: `/`, `/corak-rex`, `/company`, `/research`, `/about`, `/privacy-policy`, `/getrex`.
-- No `noindex` page is defined in code.
+JSON-LD in root layout (`application/ld+json`, `<` escaped as `\u003c`):
 
-### Per-page metadata coverage
-- `/` (`web/src/app/page.tsx`): absolute title (`siteTitle`), custom description, canonical `/`.
-- `/company` (`web/src/app/company/page.tsx`): title `Company`, custom description, canonical `/company`.
-- `/research` (`web/src/app/research/page.tsx`): title `Research`, custom description, canonical `/research`.
-- `/about` (`web/src/app/about/page.tsx`): title `About`, custom description, canonical `/about`.
-- `/corak-rex` (`web/src/app/corak-rex/page.tsx`): title `Corak Rex`, custom description, canonical `/corak-rex`.
-- `/privacy-policy` (`web/src/app/privacy-policy/page.tsx`): title `Privacy Policy`, custom description, canonical `/privacy-policy`.
-- `/getrex` (`web/src/app/getrex/page.tsx`): title `Join the Waitlist`, custom description, canonical `/getrex`.
-- `/brand` (`web/src/app/brand/page.tsx`): title `Brand assets`, custom description, canonical `/brand`.
+- `Organization`
+  - `name`: `Corak Labs`
+  - `url`: `https://coraklabs.com`
+  - `logo`: `https://coraklabs.com/logo.svg`
+  - `description`: site description
+  - `sameAs`: [`https://x.com/coraklabs`]
+- `WebSite`
+  - `name`: `Corak Labs`
+  - `url`: `https://coraklabs.com`
 
-### Content / semantics signals observed
-- Home has one clear H1: "A new intelligence model for AI" (`web/src/components/sections/hero.tsx`), with supporting descriptive paragraph.
-- Company page has a clear H1 and substantive company/founder/founded/location/contact content (`web/src/app/company/page.tsx`).
-- Research page has a topical H1 and research-focus statement (`web/src/app/research/page.tsx`).
-- Brand page has an H1 and descriptive copy plus downloadable brand assets (`web/src/app/brand/page.tsx`).
-- Internal navigation exists via Navbar/Footer/Mobile menu to Research, Company, Privacy Policy, Brand assets (and mailto CTA). Footer also exposes social profiles.
-- Images generally use `next/image`; decorative art images use empty alt (`alt=""`) in several places, which is appropriate when decorative.
-- Root layout uses local fonts with `display: swap` and fallback/adjustment settings (CLS/LCP-conscious).
+No other JSON-LD types are present in code (no FAQPage, Article, Product/SoftwareApplication, BreadcrumbList, AboutPage, ContactPage).
 
-### Technical/performance signals (indirect SEO)
-- `cacheComponents: true`, React compiler enabled, Turbopack CSS rule configured (`web/next.config.ts`).
-- Vercel Analytics and Speed Insights are mounted in root layout for all routes.
-- Lenis smooth scroll is gated behind `prefers-reduced-motion: reduce` check.
-- Static generation succeeds for all current routes (`/`, `/about`, `/brand`, `/company`, `/corak-rex`, `/getrex`, `/privacy-policy`, `/research`, `/robots.txt`, `/sitemap.xml`).
+## Crawl / indexing controls
 
-## Issues and gaps (priority order)
+### Robots (`web/src/app/robots.ts`)
+- Rule: `userAgent: *`, `allow: /`
+- Explicit allow: `userAgent: ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"]`, `allow: /`
+- Sitemap: `https://coraklabs.com/sitemap.xml`
 
-### High priority
+### Sitemap (`web/src/app/sitemap.ts`)
+Routes included:
+- `https://coraklabs.com/`
+- `https://coraklabs.com/corak-rex`
+- `https://coraklabs.com/company`
+- `https://coraklabs.com/research`
+- `https://coraklabs.com/about`
+- `https://coraklabs.com/privacy-policy`
+- `https://coraklabs.com/getrex`
 
-1. **Thin/placeholder pages are indexable.**
-   - `/about`, `/privacy-policy`, and `/corak-rex` contain only an H1 and an empty content section (`min-h-[60vh]` placeholder). They are in the sitemap and indexable.
-   - Impact: thin content can weaken site quality signals and creates poor landing pages for branded/product queries.
-   - Action: publish real copy, or set `robots: { index: false, follow: true }` temporarily until content is ready (and remove from sitemap while noindex).
+Not in sitemap but present as a page:
+- `/brand` (`web/src/app/brand/page.tsx` exists, linked in footer)
 
-2. **`/getrex` is indexed and in sitemap but behaves like a post-conversion/thanks page.**
-   - Title is "Join the Waitlist" but content says "Thanks for joining the waitlist..." and canonical is `/getrex`.
-   - It also includes "Download now" and "Source code" buttons with no links/actions.
-   - Impact: confusing search intent match; users landing from search may see a dead-end/incorrect state.
-   - Action: either make it a real waitlist landing page with working CTAs, or noindex it and keep it out of sitemap.
+No `noindex` page metadata found in code.
 
-3. **Brand page is missing from sitemap.**
-   - `/brand` exists, has metadata/canonical, and is linked from footer, but is not listed in `web/src/app/sitemap.ts`.
-   - Impact: weaker discovery signal for a real indexable page.
-   - Action: add `"/brand"` to sitemap routes.
+## Per-page SEO
 
-4. **Canonical/host consistency needs verification outside code.**
-   - Code uses `https://coraklabs.com` everywhere. Prior project context notes `coraklabs.com` 308-redirects to `www.coraklabs.com`.
-   - Impact: if live host/canonical mismatch exists, it splits canonical signals and can confuse crawlers.
-   - Action: verify Vercel/domain settings. Pick one primary host (apex or www) and make `siteUrl`, canonicals, sitemap, robots, OG URLs, and 308 redirects all match it.
+| Route | File | Title metadata | Meta description | Canonical | H1 (code-observed) | Indexable in code | In sitemap |
+|---|---|---|---|---|---|---:|---:|
+| `/` | `web/src/app/page.tsx` | absolute: `Corak Labs: Pattern Recognition for AI` | `Corak Labs builds AI that recognizes, understands and remembers patterns in human behavior, and is making Corak Rex for iOS first.` | `/` | `A new intelligence model for AI` | Yes | Yes |
+| `/company` | `web/src/app/company/page.tsx` | `Company` | `Corak Labs is an AI research lab focused on pattern recognition, assimilation and retention for AI.` | `/company` | `An AI research lab working on intelligence that learns the patterns in human behavior.` | Yes | Yes |
+| `/research` | `web/src/app/research/page.tsx` | `Research` | `Research at Corak Labs explores AI that recognizes, understands and remembers patterns in human behavior.` | `/research` | `We’re leading research across inductive reasoning, pattern assimilation, and long-term retention; systems that adapt to human behaviour, shaping intelligence that remembers.` | Yes | Yes |
+| `/about` | `web/src/app/about/page.tsx` | `About` | `Corak Labs is an AI research lab building systems that understand human behavior through pattern recognition.` | `/about` | `About` (placeholder page; empty content section) | Yes | Yes |
+| `/corak-rex` | `web/src/app/corak-rex/page.tsx` | `Corak Rex` | `Corak Rex is Corak Labs' unreleased AI assistant, coming to iOS first, then Mac, Windows and Android.` | `/corak-rex` | `Corak Rex` (placeholder page; empty content section) | Yes | Yes |
+| `/privacy-policy` | `web/src/app/privacy-policy/page.tsx` | `Privacy Policy` | `How Corak Labs handles privacy and data on its website and for the unreleased Corak Rex app.` | `/privacy-policy` | `Privacy Policy` (placeholder page; empty content section) | Yes | Yes |
+| `/getrex` | `web/src/app/getrex/page.tsx` | `Join the Waitlist` | `You have joined the waitlist for Corak Rex, coming to iOS first, then Mac, Windows and Android.` | `/getrex` | `Thanks for joining the waitlist...` (post-signup copy; CTAs without links/actions) | Yes | Yes |
+| `/brand` | `web/src/app/brand/page.tsx` | `Brand assets` | `Corak Labs logos, colours, type and artwork, with guidance on using them.` | `/brand` | `Guidelines for using the Corak Labs brand.` | Yes | No |
 
-5. **Privacy policy is placeholder but analytics are live in code.**
-   - Root layout mounts Vercel Analytics and Speed Insights. `/privacy-policy` is still placeholder content.
-   - Impact: compliance/trust risk; also weak E-E-A-T trust signal.
-   - Action: publish actual privacy policy covering site analytics, waitlist/newsletter data handling, Resend, and contact channel.
+## On-page content signals
 
-### Medium priority
+- **Home (`/`)**: clear value proposition H1; supporting paragraph on inductive intelligence/pattern recognition, assimilation, retention; early-access CTA; newsletter subscription in footer.
+- **Company (`/company`)**: entity-focused content (mission, research focus, founder Joshua Idele, founded November 2026, based in Benin City, Nigeria, hello@coraklabs.com).
+- **Research (`/research`)**: research-positioning H1; releases section currently renders “No releases yet” (placeholder release data commented out in `web/src/components/sections/research/releases.tsx`).
+- **Brand (`/brand`)**: brand asset guidance, logo/wordmark/artwork downloads, color/type usage.
+- **About / Privacy Policy / Corak Rex**: placeholder templates with heading + empty content section.
+- **Getrex**: waitlist confirmation copy; two buttons (“Download now”, “Source code”) have no `href` or action.
 
-6. **Only basic structured data (Organization/WebSite).**
-   - No `WebPage`/`AboutPage`/`ContactPage`/`BreadcrumbList` schema. No `Article`/`TechArticle` schema for research releases (none published yet). No `FAQPage`.
-   - Impact: limits rich-result/AEO eligibility.
-   - Action: add page-appropriate JSON-LD (at least Organization + WebSite + WebPage; add AboutPage/ContactPoint on company/contact surfaces; add Article schema when releases go live).
+## Links and navigation
 
-7. **AEO surfaces are thin.**
-   - No `llms.txt` / `llms-full.txt`. No FAQ content. No concise Q&A blocks for common queries ("What is Corak Labs?", "What is P-RAR?", "Is Corak Rex available?").
-   - Impact: answer engines have less structured, citable context.
-   - Action: add an AEO-friendly facts/FAQ section (or `/faq`) with clear, factual answers; consider `public/llms.txt` with canonical company facts and key URLs.
+- Navbar (`web/src/components/sections/navbar.tsx`): Research, Company, Privacy Policy, home logo link, `mailto:hello@coraklabs.com`.
+- Mobile menu (`web/src/components/mobile-menu.tsx`): same core links plus early-access modal and mailto.
+- Footer (`web/src/components/sections/footer.tsx`): Pages (Research, Company, Privacy Policy, Brand assets) and Socials (LinkedIn `https://www.linkedin.com/coraklabs`, X `https://x.com/coraklabs`, Instagram `https://www.instagram.com/coraklabs`).
+- Footer renders all links with `target="_blank" rel="noopener noreferrer"` (including internal pages).
+- Layout contains an unused `navLinks` constant (Corak Rex, Research, About, Privacy Policy).
 
-8. **Social/profile metadata is incomplete.**
-   - JSON-LD `sameAs` only includes X (`https://x.com/coraklabs`). Footer also links LinkedIn and Instagram.
-   - Impact: weaker entity reconciliation across platforms.
-   - Action: add verified LinkedIn/Instagram profile URLs to `sameAs` (only if canonical/official).
+## Social / share assets
 
-9. **`og.png` is generic and reused everywhere.**
-   - A single 1200x630 image is used for all pages.
-   - Impact: lower CTR/context in shares; page intent is unclear.
-   - Action: keep default for now, but add page-specific OG images for key pages (`/company`, `/research`, `/corak-rex` when real).
+- Default OG/Twitter image: `/public/og.png` (1200x630).
+- Logo asset referenced by JSON-LD: `/public/logo.svg`.
+- Brand assets available: `/public/logo.svg`, `/public/word-mark.svg`, hero artwork SVGs.
+- No page-specific `opengraph-image`/`twitter-image` files found.
+- No web app manifest found.
 
-10. **Homepage copy mentions "Corak Rex" but there is no dedicated product landing content.**
-    - Home description/copy references Corak Rex; `/corak-rex` page is a placeholder.
-    - Impact: query mismatch for "Corak Rex" product intent.
-    - Action: either publish a real Corak Rex page or reduce product claims until page is ready.
+## Technical SEO signals
 
-11. **Nav/footer/link consistency gaps.**
-    - Navbar links: Research, Company, Privacy Policy. Footer adds Brand assets. Layout contains an unused `navLinks` array (includes About/Corak Rex) that is not rendered.
-    - Footer marks every link as `target="_blank"` including internal pages (Research/Company/Privacy Policy/Brand assets) — this is a UX issue and unnecessary.
-    - Action: make nav sources consistent; remove dead `navLinks` from layout; only use `target="_blank"` for external links.
+- Next.js App Router static routes built successfully: `/`, `/_not-found`, `/about`, `/brand`, `/company`, `/corak-rex`, `/getrex`, `/privacy-policy`, `/research`, `/robots.txt`, `/sitemap.xml`.
+- `web/next.config.ts`: `cacheComponents: true`, `experimental.partialPrefetching: true`, `reactCompiler: true`.
+- Fonts: local Suisse Intl (5 weights) and Galaxie Copernicus with `display: swap`, fallback, and `adjustFontFallback`.
+- `lang="en"` set on `<html>`.
+- `next/image` used for site images.
+- Vercel Analytics and Speed Insights components are mounted in root layout.
+- Lenis smooth scroll is client-side and disabled for `prefers-reduced-motion: reduce`.
+- `public/` also contains unused template assets (`next.svg`, `vercel.svg`, `file.svg`, `globe.svg`, `window.svg`) and email image files.
 
-### Lower priority / hygiene
+## AEO signals
 
-12. **No `manifest` / app icons beyond favicon.**
-    - No `manifest.ts`/`manifest.webmanifest`, no apple-touch icon metadata.
-    - Impact: minor PWA/mobile polish; not core SEO.
-
-13. **No `not-found` page customization.**
-    - `/_not-found` is prerendered (default). A branded 404 with internal links helps recovery.
-
-14. **Unused/legacy assets and metadata drift.**
-    - `public/` contains template assets (`next.svg`, `vercel.svg`, `file.svg`, `globe.svg`, `window.svg`) and email images not used by site pages.
-    - `web/src/lib/site.ts` `siteDescription` mentions "Join the waitlist for Corak Rex" and is used globally; page-specific descriptions sometimes differ in tone.
-
-15. **Accessibility/semantics nits that can affect SEO quality.**
-    - Some external links open new tabs (footer) including internal routes.
-    - Several sections use decorative images with empty alt correctly, but key brand imagery should be reviewed as content evolves.
-    - `/getrex` has two buttons styled as CTAs but no behavior/link.
-
-## AEO readiness (answer engines)
-
-Current state: **basic**.
-
-- Good: clear brand name, explicit homepage H1, plain-language company/research descriptions, Organization/WebSite schema, robots explicitly allows major AI crawlers.
-- Missing for stronger AEO: canonical "about" facts block (who/what/where/founded/founder/contact), FAQ schema/content, product/status facts with dates, article schema for research releases, `llms.txt`, and non-placeholder About/Privacy/Rex pages.
-
-Suggested canonical facts to keep consistent everywhere:
-- Name: Corak Labs
-- What: AI research lab focused on pattern recognition, assimilation and retention for AI / human-behavior patterns
-- Founder: Joshua Idele
-- Founded: November 2026
-- Location: Benin City, Nigeria
-- Contact: hello@coraklabs.com
-- Socials: X https://x.com/coraklabs, LinkedIn https://www.linkedin.com/coraklabs, Instagram https://www.instagram.com/coraklabs
-- Website: https://coraklabs.com (confirm apex vs www as canonical host)
+- Present: explicit brand/entity naming, Organization/WebSite JSON-LD, crawl permission for major AI user agents, clear home/company/research descriptions, contact email and social profiles visible in UI.
+- Present but limited: only X is in JSON-LD `sameAs` (LinkedIn/Instagram are not in JSON-LD).
+- Not present: `llms.txt`, FAQ content/schema, article/release schema, page-specific structured data, published research release pages.
 
 ## Route-by-route index recommendation
 
@@ -170,19 +140,6 @@ Suggested canonical facts to keep consistent everywhere:
 | `/privacy-policy` | Yes | Index after real policy is published | Must be real legal/policy content. |
 | `/corak-rex` | Yes | Noindex until real product page is published | Currently placeholder/thin. |
 | `/getrex` | Yes | Noindex (or convert to real waitlist landing page) | Currently post-signup/thanks state with dead CTAs. |
-
-## Recommended next actions (concrete)
-
-1. Add `/brand` to `web/src/app/sitemap.ts`.
-2. Decide canonical host (apex vs www) and align code + Vercel redirect.
-3. Publish real `/privacy-policy` copy before/alongside analytics collection disclosure.
-4. Either publish real `/about` and `/corak-rex` content or mark them `noindex` and remove from sitemap temporarily.
-5. Fix `/getrex`: make it a real waitlist page or make it noindex and non-sitemap.
-6. Add `sameAs` entries for LinkedIn/Instagram in JSON-LD (verified URLs only).
-7. Add FAQ/AEO block (home or company) answering core entity questions in plain text.
-8. Add page-specific JSON-LD where appropriate (`WebPage`/`AboutPage`/`ContactPoint`).
-9. Fix footer external-link behavior (`target="_blank"` only for off-site links).
-10. Add `public/llms.txt` with canonical facts and key URLs once facts are finalized.
 
 ## Evidence (files inspected)
 
@@ -202,6 +159,7 @@ Suggested canonical facts to keep consistent everywhere:
 - `web/src/components/sections/navbar.tsx`
 - `web/src/components/sections/footer.tsx`
 - `web/src/components/sections/brand/brand-kit.tsx`
+- `web/src/components/sections/research/releases.tsx`
 - `web/src/components/subscribe-form.tsx`
 - `web/src/app/actions/subscribe.ts`
 - `web/next.config.ts`
