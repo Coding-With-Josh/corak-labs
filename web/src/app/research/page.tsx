@@ -1,3 +1,6 @@
+import CorakFooter from "@/components/sections/footer";
+import Navbar from "@/components/sections/navbar";
+import Releases from "@/components/sections/research/releases";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -9,15 +12,37 @@ export const metadata: Metadata = {
 
 export default function ResearchPage() {
   return (
-    <main className="min-h-dvh flex-1 bg-black px-6 pb-24 pt-40 text-white">
-      <div className="mx-auto max-w-5xl">
-        <h1 className="text-4xl  tracking-tight">Research</h1>
-        {/* Supplied copy goes here. */}
-        <section
-          aria-label="Research content"
-          className="mt-16 min-h-[60vh] border-t border-white/10"
-        />
+      <>
+      <main>
+        <Navbar/>
+        <div className="w-full mt-50 flex flex-col items-center justify-center">
+          <h1 className="text-2xl font-headline tracking-tighter max-w-4xl text-black text-center opacity-80">We’re leading research across inductive reasoning, pattern assimilation, and long-term retention; systems that adapt to human behaviour, shaping intelligence that remembers.</h1>
+        </div>
+        <Releases />
+        <CorakFooter/>
+      </main>
+
+       <div className="progressive-blur top-blur" aria-hidden="true">
+        <div className="layer blur-1" />
+        <div className="layer blur-2" />
+        <div className="layer blur-3" />
+        <div className="layer blur-4" />
+        <div className="layer blur-5" />
+        <div className="layer blur-6" />
+        <div className="layer blur-7" />
+        <div className="layer blur-8" />
       </div>
-    </main>
+
+      <div className="progressive-blur bottom-blur" aria-hidden="true">
+        <div className="layer blur-1" />
+        <div className="layer blur-2" />
+        <div className="layer blur-3" />
+        <div className="layer blur-4" />
+        <div className="layer blur-5" />
+        <div className="layer blur-6" />
+        <div className="layer blur-7" />
+        <div className="layer blur-8" />
+      </div>
+    </>
   );
 }

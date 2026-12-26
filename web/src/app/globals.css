@@ -4,7 +4,7 @@
 
 :root {
     --background: #ffffff;
-    --foreground: #171717;
+    --foreground: #000000;
     --accent: #ff5c04;
 }
 
@@ -21,8 +21,8 @@
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --background: #0a0a0a;
-        --foreground: #ededed;
+        --background: #fff;
+        --foreground: #000;
         --accent: #ff5c04;
     }
 }
@@ -314,4 +314,14 @@ body {
 
 .progressive-blur {
   height: 120px;
+}
+
+/* Hide the carousel scrollbar while keeping native horizontal scrolling. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

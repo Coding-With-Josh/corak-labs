@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import Navbar from "@/components/sections/navbar";
+import CorakFooter from "@/components/sections/footer";
 
 export const metadata: Metadata = {
   title: "Company",
@@ -10,85 +11,110 @@ export const metadata: Metadata = {
   alternates: { canonical: "/company" },
 };
 
-const socials = [
-  { label: "LinkedIn", href: "https://www.linkedin.com/coraklabs" },
-  { label: "X", href: "https://x.com/coraklabs" },
-  { label: "Instagram", href: "https://www.instagram.com/coraklabs" },
+const areas = [
+  {
+    title: "Pattern recognition",
+    text: "Noticing what repeats in the way a person speaks, works and decides, not only what they state outright.",
+  },
+  {
+    title: "Assimilation",
+    text: "Folding new examples and experience into what a system already understands about someone.",
+  },
+  {
+    title: "Retention",
+    text: "Keeping what has been learned over time, so people do not have to repeat themselves.",
+  },
 ];
+
+const facts = [
+  { label: "Founder", value: "Joshua Idele" },
+  { label: "Founded", value: "November 2026" },
+  { label: "Based in", value: "Benin City, Nigeria" },
+];
+
+/** A ruled section: label on the left, content on the right. */
+function Section({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <section className="grid gap-6 border-t border-black/10 py-16 md:grid-cols-4 md:gap-8 md:py-24">
+      <h2 className="text-sm text-neutral-500">{label}</h2>
+      <div className="md:col-span-3">{children}</div>
+    </section>
+  );
+}
 
 export default function CompanyPage() {
   return (
     <>
       <Navbar />
-      <main className="bg-white font-sans text-black">
-        {/* Big picture; spacer matches the absolute Navbar height (h-16 / h-20). */}
-        <div className="pt-16 md:pt-20">
-          <div className="relative h-[62vh] min-h-80 w-full overflow-hidden bg-neutral-100 max-md:h-[52vh]">
-            <Image
-              src="/bg-2.png"
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover"
-            />
-          </div>
-        </div>
-
-        <div className="mx-auto max-w-5xl px-6 pb-32 pt-16 md:px-9 md:pt-24">
-          <h1 className="font-headline text-6xl leading-none tracking-tighter max-md:text-4xl">
-            Corak Labs
+      <main className="bg-white px-6 pt-16 font-sans text-black md:px-16 md:pt-20">
+        <header className="py-20 md:py-32">
+          <p className="text-sm text-neutral-500">Corak Labs</p>
+          <h1 className="intro-letter mt-6 max-w-4xl text-4xl leading-tight tracking-tighter md:text-6xl">
+            An AI research lab working on intelligence that learns the patterns in human behavior.
           </h1>
+        </header>
 
-          {/* Three-line description. */}
-          <p className="mt-8 text-xl leading-relaxed tracking-tight max-md:mt-6 max-md:text-base">
-            <span className="block">
-              We build AI that recognizes, understands and remembers patterns in
-              human behavior.
-            </span>
-            <span className="block">
-              Our research focuses on inductive reasoning, pattern assimilation
-              and long-term retention.
-            </span>
-            <span className="block">
-              Pattern recognition, assimilation and retention for AI.
-            </span>
+        <Section label="Our mission">
+          <p className="max-w-3xl text-2xl leading-snug tracking-tight md:text-3xl">
+            To create artificial intelligence that can observe, understand and remember the patterns in human behavior. AI that adapts to each person, instead of making people adapt to it.
           </p>
+        </Section>
 
-          <dl className="mt-20 grid grid-cols-2 gap-8 border-t border-black/10 pt-8 max-md:mt-14 max-md:grid-cols-1 max-md:gap-6">
-            <div>
-              <dt className="text-sm text-black opacity-50">Founder</dt>
-              <dd className="mt-2 text-lg tracking-tight">Joshua Idele</dd>
-            </div>
-            <div>
-              <dt className="text-sm text-black opacity-50">Date founded</dt>
-              <dd className="mt-2 text-lg tracking-tight">November 2026</dd>
-            </div>
-          </dl>
-
-          <div className="mt-20 flex flex-wrap items-center justify-between gap-6 border-t border-black/10 pt-8 max-md:mt-14">
-            <Link
-              href="mailto:hello@coraklabs.com"
-              className="text-lg tracking-tight underline underline-offset-4 transition-opacity hover:opacity-60 active:scale-98"
-            >
-              hello@coraklabs.com
-            </Link>
-            <nav aria-label="Social links" className="flex flex-wrap gap-6">
-              {socials.map((social) => (
-                <Link
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-lg tracking-tight transition-opacity hover:opacity-60 active:scale-98"
-                >
-                  {social.label}
-                </Link>
-              ))}
-            </nav>
+        <Section label="Research focus">
+          <p className="max-w-2xl text-lg leading-relaxed">
+            Our work is built around inductive reasoning: learning from patterns, examples and experience.
+          </p>
+          <div className="mt-12 grid gap-8 md:grid-cols-3">
+            {areas.map((area) => (
+              <div key={area.title} className="border-t border-black pt-4">
+                <h3 className="text-xl tracking-tight">{area.title}</h3>
+                <p className="mt-3 text-base leading-relaxed text-neutral-600">{area.text}</p>
+              </div>
+            ))}
           </div>
-        </div>
+        </Section>
+
+        {/* <Section label="Why we started">
+          <div className="max-w-2xl space-y-5 text-lg leading-relaxed">
+            <p>
+              Corak began with a frustration. Moving between AI tools, our founder kept repeating what he meant, how he works and what he actually wanted.
+            </p>
+            <p>
+              That led to a question: what if AI could understand us not just from what we say, but from the patterns in how we say and do things?
+            </p>
+          </div>
+        </Section> */}
+
+        <Section label="Company">
+          <dl className="grid gap-8 md:grid-cols-3">
+            {facts.map((fact) => (
+              <div key={fact.label}>
+                <dt className="text-sm text-neutral-500">{fact.label}</dt>
+                <dd className="mt-2 text-lg tracking-tight">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Section>
+
+        <Section label="Get in touch">
+          <p className="max-w-2xl text-lg leading-relaxed">
+            For research, partnership and investor enquiries, write to us.
+          </p>
+          <Link href="mailto:hello@coraklabs.com" className="mt-4 inline-block text-2xl tracking-tight underline underline-offset-4 hover:opacity-60 md:text-3xl">
+            hello@coraklabs.com
+          </Link>
+        </Section>
       </main>
+
+      <CorakFooter />
+
+      {["top-blur", "bottom-blur"].map((edge) => (
+        <div key={edge} className={`progressive-blur ${edge}`} aria-hidden="true">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+            <div key={n} className={`layer blur-${n}`} />
+          ))}
+        </div>
+      ))}
     </>
   );
 }

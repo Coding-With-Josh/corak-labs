@@ -26,7 +26,7 @@ const logos = [
 
 export default function LogoCloudBlock() {
   return (
-    <section className="flex w-full flex-col items-center bg-background px-6 py-20 text-foreground">
+    <section className="flex w-full flex-col items-center bg-black px-6 py-20 text-white/80">
       <style>{`
         @keyframes logo-cloud-marquee {
           from { transform: translateX(0); }

@@ -6,7 +6,7 @@ import { joinWaitlist } from "@/app/actions/join-waitlist";
 
 const STEPS = [
   { key: "email", title: "What's your email?", placeholder: "you@company.com" },
-  { key: "name", title: "What's your full name?", placeholder: "Barry Allen" },
+  { key: "name", title: "What's your first name?", placeholder: "Barry Allen" },
   { key: "linkedin", title: "What's your LinkedIn?", placeholder: "username (optional)" },
   { key: "heardFrom", title: "How did you hear about Corak Labs?", placeholder: "Select an option" },
 ] as const;
@@ -142,7 +142,7 @@ export function EarlyAccessModal({ onClose }: { onClose: () => void }) {
 
   // Render on <body>, and keep clicks from reaching whatever opened the modal.
   return createPortal(
-    <div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Get early access" className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${closing ? "ea-close" : ""}`}>
+    <div data-lenis-prevent onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Get early access" className={`fixed inset-0 z-50 flex items-center justify-center p-4 max-md:h-dvh max-md:items-start max-md:overflow-y-auto ${closing ? "ea-close" : ""}`}>
       <style>{CSS}</style>
       <div className="ea-fade absolute inset-0 bg-black/40" onClick={close} />
       {joined && (
@@ -151,18 +151,20 @@ export function EarlyAccessModal({ onClose }: { onClose: () => void }) {
         </div>
       )}
 
-      <div className="ea-panel relative flex h-160 max-h-full w-full max-w-2xl flex-col items-center rounded-2xl bg-white p-8 text-center text-black shadow-sm">
-        <div className="absolute left-8 top-8 flex gap-2">
+      {/* Mobile: auto height + scroll so short viewports never clip controls; desktop keeps h-160. */}
+      <div className="ea-panel relative flex h-160 max-h-full w-full max-w-2xl flex-col items-center rounded-2xl bg-white p-8 text-center text-black shadow-sm max-md:my-auto max-md:h-auto max-md:min-h-96 max-md:overflow-y-auto max-md:p-5">
+        <div className="absolute left-8 top-8 flex gap-2 max-md:left-5 max-md:top-5">
           <button type="button" className={round} aria-label="Previous" disabled={step === 0 || done || sending} onClick={() => go(step - 1)}><Icon d="M15 18l-6-6 6-6" /></button>
           <button type="button" className={round} aria-label="Next" disabled={done || !valid || step === STEPS.length - 1} onClick={next}><Icon d="M9 18l6-6-6-6" /></button>
         </div>
-        <button type="button" className={`absolute right-8 top-8 ${round}`} aria-label="Close" onClick={close}><Icon d="M18 6L6 18M6 6l12 12" /></button>
+        <button type="button" className={`absolute right-8 top-8 ${round} max-md:right-5 max-md:top-5`} aria-label="Close" onClick={close}><Icon d="M18 6L6 18M6 6l12 12" /></button>
 
-        <div className="h-8 text-xs text-neutral-400">
+        {/* Clear the nav row and truncate long emails so they cannot collide or overflow on narrow phones. */}
+        <div className="h-8 text-xs text-neutral-400 max-md:mt-9 max-md:text-[11px]">
           {step > 0 && (
             <div className="ea-reveal">
               Joining as
-              <span className="block text-neutral-700">{answers.email}</span>
+              <span className="block text-neutral-700 max-md:truncate">{answers.email}</span>
             </div>
           )}
         </div>
@@ -173,24 +175,24 @@ export function EarlyAccessModal({ onClose }: { onClose: () => void }) {
               <div className="ea-pop flex size-10 items-center justify-center rounded-full bg-green-500 text-white" style={delay(500)}>
                 <Icon d="M5 13l4 4L19 7" />
               </div>
-              <h2 className="mt-4 text-2xl tracking-tight"><Reveal text="Woohoo!" start={700} /></h2>
-              <p className="ea-reveal mt-3 max-w-sm text-sm text-neutral-500" style={delay(850)}>
+              <h2 className="mt-4 text-2xl tracking-tight max-md:mt-3 max-md:text-lg"><Reveal text="Woohoo!" start={700} /></h2>
+              <p className="ea-reveal mt-3 max-w-sm text-sm text-neutral-500 max-md:mt-2 max-md:text-xs" style={delay(850)}>
                 You&apos;re on the waitlist now. If you don&apos;t see an email from us, check spam or search for hello@coraklabs.com.
               </p>
-              <button type="button" onClick={close} className="ea-reveal mt-6 cursor-pointer rounded-full bg-neutral-100 px-6 py-3 hover:bg-neutral-200" style={delay(950)}>Continue</button>
+              <button type="button" onClick={close} className="ea-reveal mt-6 cursor-pointer rounded-full bg-neutral-100 px-6 py-3 hover:bg-neutral-200 max-md:mt-4 max-md:px-5 max-md:py-2.5 max-md:text-sm" style={delay(950)}>Continue</button>
             </>
           ) : (
             <form className="w-full max-w-md" onSubmit={(e) => { e.preventDefault(); next(); }}>
-              <h2 className="mb-6 text-2xl tracking-tight"><Reveal text={field.title} start={step === 0 ? 300 : 0} /></h2>
-              <div className="ea-reveal relative flex items-center gap-2" style={delay(step === 0 ? 420 : 120)}>
+              <h2 className="mb-6 text-2xl tracking-tight max-md:mb-4 max-md:text-lg max-md:leading-snug"><Reveal text={field.title} start={step === 0 ? 300 : 0} /></h2>
+              <div className="ea-reveal relative flex items-center gap-2 max-md:gap-1.5" style={delay(step === 0 ? 420 : 120)}>
                 {field.key === "heardFrom" ? (
-                  <button type="button" aria-expanded={menu} onClick={() => setMenu(!menu)} className={`flex h-12 flex-1 cursor-pointer items-center justify-between rounded-full border px-5 ${border}`}>
+                  <button type="button" aria-expanded={menu} onClick={() => setMenu(!menu)} className={`flex h-12 flex-1 cursor-pointer items-center justify-between rounded-full border px-5 max-md:px-4 max-md:text-sm ${border}`}>
                     <span className={value ? "" : "text-neutral-400"}>{value || field.placeholder}</span>
                     <span className="text-neutral-400"><Icon d="M6 9l6 6 6-6" /></span>
                   </button>
                 ) : (
-                  <label className={`flex h-12 flex-1 items-center rounded-full border px-5 transition-colors ${border}`}>
-                    {field.key === "linkedin" && <span>linkedin.com/in/</span>}
+                  <label className={`flex h-12 flex-1 items-center rounded-full border px-5 transition-colors max-md:px-4 ${border}`}>
+                    {field.key === "linkedin" && <span className="max-md:shrink-0">linkedin.com/in/</span>}
                     <input
                       key={field.key}
                       autoFocus
@@ -204,7 +206,7 @@ export function EarlyAccessModal({ onClose }: { onClose: () => void }) {
                       placeholder={field.placeholder}
                       value={value}
                       onChange={(e) => set(e.target.value.replace(/^.*linkedin\.com\/in\//, ""))}
-                      className="min-w-0 flex-1 bg-transparent outline-none"
+                      className={`min-w-0 flex-1 bg-transparent text-base max-md:text-sm outline-none ${field.key === "linkedin" ? "max-md:max-w-24" : ""}`}
                     />
                   </label>
                 )}
@@ -214,16 +216,16 @@ export function EarlyAccessModal({ onClose }: { onClose: () => void }) {
                   </button>
                 )}
                 {menu && (
-                  <ul className="ea-menu absolute inset-x-0 top-14 z-10 rounded-2xl border border-neutral-200 bg-white p-2 text-left shadow-lg">
+                  <ul data-lenis-prevent className="ea-menu absolute inset-x-0 top-14 z-10 rounded-2xl border border-neutral-200 bg-white p-2 text-left shadow-lg max-md:max-h-52 max-md:overflow-y-auto">
                     {OPTIONS.map((option) => (
                       <li key={option}>
-                        <button type="button" onClick={() => { set(option); setMenu(false); }} className="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm hover:bg-neutral-100">{option}</button>
+                        <button type="button" onClick={() => { set(option); setMenu(false); }} className="w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm hover:bg-neutral-100 max-md:py-2.5">{option}</button>
                       </li>
                     ))}
                   </ul>
                 )}
               </div>
-              <p aria-live="polite" className="mt-3 h-5 text-sm text-red-600">{error}</p>
+              <p aria-live="polite" className="mt-3 h-5 text-sm text-red-600 max-md:mt-2 max-md:h-auto max-md:min-h-5 max-md:text-xs">{error}</p>
             </form>
           )}
         </div>

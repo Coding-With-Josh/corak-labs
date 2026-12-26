@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState, type ReactNode } from "react";
+import Backgrounds from "./backgrounds";
 
 const logos = [
   { name: "Logo", src: "/logo.svg", w: 109, h: 34 },
@@ -13,17 +14,18 @@ const art = [1, 2, 3].map((n) => ({ name: `Artwork ${n}`, src: `/${n}-hero.svg` 
 const colours = [
   { name: "Corak orange", hex: "#FF6600", swatch: "bg-[#FF6600] text-black" },
   { name: "Corak brown", hex: "#793000", swatch: "bg-[#793000] text-white" },
+  { name: "Corak peach", hex: "#FFD0B1", swatch: "bg-[#FFD0B1] text-black" },
   { name: "Black", hex: "#000000", swatch: "bg-black text-white" },
   { name: "White", hex: "#FFFFFF", swatch: "border border-black/10 bg-white text-black" },
 ];
 
-const mistakes = [
-  { label: "Stretch it", why: "Scale width and height together.", style: "scale-x-150" },
-  { label: "Tilt it", why: "The logo always sits level.", style: "-rotate-12" },
-  { label: "Recolour it", why: "Use the colours that come in the file.", style: "hue-rotate-180" },
-  { label: "Add a shadow", why: "Keep it flat.", style: "drop-shadow-[0_14px_8px_rgba(0,0,0,0.5)]" },
-  { label: "Fade it", why: "Show it at full strength.", style: "opacity-20" },
-  { label: "Bury it", why: "Give it a calm, plain background.", style: "", busy: true },
+const misuse = [
+  { rule: "Do not stretch or compress the logo.", style: "scale-x-150" },
+  { rule: "Do not rotate the logo.", style: "-rotate-12" },
+  { rule: "Do not change its colours.", style: "hue-rotate-180" },
+  { rule: "Do not add shadows or effects.", style: "drop-shadow-[0_10px_6px_rgba(0,0,0,0.5)]" },
+  { rule: "Do not reduce its opacity.", style: "opacity-20" },
+  { rule: "Do not place it on busy imagery.", style: "", busy: true },
 ];
 
 const pill =
@@ -54,9 +56,7 @@ function savePng({ name, src, w, h }: (typeof logos)[number]) {
 }
 
 export default function BrandKit() {
-  const [broken, setBroken] = useState<number | null>(null);
   const [notice, setNotice] = useState({ key: "", text: "" });
-  const mistake = broken === null ? null : mistakes[broken];
 
   async function copy(key: string, value: string, isFile = false) {
     let text = "Copied";
@@ -90,51 +90,16 @@ export default function BrandKit() {
 
   return (
     <div className="px-6 md:px-16">
-      <header className="pb-10 pt-20 md:pt-32">
+      <header className="pb-16 pt-20 md:pb-24 md:pt-32">
         <p className="text-sm text-neutral-500">Brand assets</p>
-        <h1 className="intro-letter mt-6 text-5xl leading-none tracking-tighter md:text-8xl">
-          Go on, try to break our logo.
+        <h1 className="intro-letter mt-6 max-w-4xl text-4xl leading-tight tracking-tighter md:text-6xl">
+          Guidelines for using the Corak Labs brand.
         </h1>
-      </header>
-
-      <div className="pb-20">
-        <div
-          className={`relative flex h-80 items-center justify-center overflow-hidden rounded-2xl border transition-colors md:h-112 ${mistake ? "border-red-500" : "border-black/10"}`}
-        >
-          {mistake?.busy && <Image src="/1-hero.svg" alt="" fill className="object-cover" />}
-          {/* The dashed box shows the clear space: half the logo's height on every side. */}
-          <div className={`relative border border-dashed p-8 md:p-10 ${mistake ? "border-transparent" : "border-black/20"}`}>
-            <Image
-              src="/logo.svg"
-              alt="Corak Labs logo"
-              width={109}
-              height={34}
-              className={`h-auto w-48 transition-all duration-500 motion-reduce:transition-none md:w-64 ${mistake?.style ?? ""}`}
-            />
-          </div>
-        </div>
-
-        <p aria-live="polite" className={`mt-4 min-h-12 text-lg tracking-tight ${mistake ? "text-red-600" : ""}`}>
-          {mistake ? `Please don’t. ${mistake.why}` : "This is how it should look, with room to breathe."}
+        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-neutral-600">
+          Our logo, colours and name, with the rules for using them. Please use the files as they
+          are provided.
         </p>
-
-        <div className="mt-2 flex flex-wrap gap-2">
-          {mistakes.map((item, i) => (
-            <button
-              key={item.label}
-              type="button"
-              aria-pressed={broken === i}
-              onClick={() => setBroken(broken === i ? null : i)}
-              className={`${pill} ${broken === i ? "!bg-black text-white" : ""}`}
-            >
-              {item.label}
-            </button>
-          ))}
-          <button type="button" className={pill} onClick={() => setBroken(null)}>
-            Fix it
-          </button>
-        </div>
-      </div>
+      </header>
 
       <Section title="Logos">
         <div className="grid gap-8 lg:grid-cols-2">
@@ -155,8 +120,37 @@ export default function BrandKit() {
         </div>
       </Section>
 
+      <Section title="Clear space">
+        <div className="flex h-80 items-center justify-center rounded-2xl border border-black/10">
+          <div className="border border-dashed border-black/30 p-8 md:p-10">
+            <Image src="/logo.svg" alt="Corak Labs logo" width={109} height={34} className="h-auto w-48 md:w-64" />
+          </div>
+        </div>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed">
+          Keep a margin of at least half the logo’s height on every side.
+        </p>
+      </Section>
+
+      <Section title="Incorrect usage">
+        <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {misuse.map((item) => (
+            <li key={item.rule}>
+              <div className="relative flex h-48 items-center justify-center overflow-hidden rounded-2xl border border-black/10">
+                {item.busy && <Image src="/1-hero.svg" alt="" fill className="object-cover" />}
+                <Image src="/logo.svg" alt="" width={109} height={34} className={`relative h-auto w-32 ${item.style}`} />
+              </div>
+              <p className="mt-3 text-base">{item.rule}</p>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section title="Backgrounds">
+        <Backgrounds />
+      </Section>
+
       <Section title="Colour">
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
           {colours.map((colour) => (
             <button
               key={colour.hex}
