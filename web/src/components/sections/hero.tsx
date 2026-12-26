@@ -22,8 +22,7 @@ export default function CorakHero() {
       <div className="absolute top-0 bottom-2/5 left-3/4 w-px bg-gray-200 max-md:hidden" />
 
       <div className="relative flex flex-col items-center pt-64 text-center max-md:px-6 max-md:pt-40">
-        <h1 className="whitespace-nowrap font-headline text-7xl leading-none tracking-tighter max-md:whitespace-normal max-md:text-4xl">
-          <span className="sr-only">{headline}</span>
+        <h1 aria-label={headline} className="whitespace-nowrap font-headline text-7xl leading-none tracking-tighter max-md:whitespace-normal max-md:text-4xl">
           {headline.split(" ").map((word, w) => (
             <span key={w} aria-hidden="true">
               <span className="inline-block">

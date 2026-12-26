@@ -10,16 +10,16 @@ const columns = [
       { label: "Research", href: "/research" },
       { label: "Company", href: "/company" },
       { label: "Privacy Policy", href: "/privacy-policy" },
-      { label: "Brand", href: "/brand" },
+      { label: "Brand assets", href: "/brand" },
     ],
   },
   {
     title: "Socials",
     // TODO: add the real profile URLs
     links: [
-      { label: "LinkedIn", href: "https://www.linkedin.com/coraklabs" },
+      // { label: "LinkedIn", href: "https://www.linkedin.com/company/coraklabs" },
       { label: "X (formerly Twitter)", href: "https://x.com/coraklabs" },
-      { label: "Instagram", href: "https://www.instagram.com/coraklabs" },
+      // { label: "Instagram", href: "https://www.instagram.com/coraklabs" },
     ],
   },
 ];
