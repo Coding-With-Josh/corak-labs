@@ -25,8 +25,8 @@ export default function Home() {
         <Intro />
         <Navbar/>
         <Hero />
-        <LogoCloud />
-        <Video />
+        {/* <LogoCloud /> */}
+        {/* <Video /> */}
         <Goal />
         <CorakFooter />
       </main>
