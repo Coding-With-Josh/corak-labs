@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import SubscribeForm from "@/components/subscribe-form";
 
-const columns = [
+const columns: { title: string; links: { label: string; href: string; target?: string }[] }[] = [
   {
     title: "Pages",
     links: [
@@ -17,9 +17,9 @@ const columns = [
     title: "Socials",
     // TODO: add the real profile URLs
     links: [
-      // { label: "LinkedIn", href: "https://www.linkedin.com/company/coraklabs" },
-      { label: "X (formerly Twitter)", href: "https://x.com/coraklabs" },
-      // { label: "Instagram", href: "https://www.instagram.com/coraklabs" },
+      // { label: "LinkedIn", href: "https://www.linkedin.com/company/coraklabs", target: "_blank" },
+      { label: "X (formerly Twitter)", href: "https://x.com/coraklabs", target: "_blank" },
+      // { label: "Instagram", href: "https://www.instagram.com/coraklabs", target: "_blank" },
     ],
   },
 ];
@@ -44,7 +44,12 @@ export default function CorakFooter() {
               <ul className="space-y-2 text-lg tracking-tight">
                 {column.links.map((link) => (
                   <li key={link.label}>
-                    <Link href={link.href} className="hover:opacity-60" target="_blank" rel="noopener noreferrer">
+                    <Link
+                      href={link.href}
+                      className="hover:opacity-60"
+                      target={link.target}
+                      rel={link.target ? "noopener noreferrer" : undefined}
+                    >
                       {link.label}
                     </Link>
                   </li>
