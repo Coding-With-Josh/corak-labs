@@ -152,7 +152,7 @@ export function EarlyAccessModal({ onClose }: { onClose: () => void }) {
       )}
 
       {/* Mobile: auto height + scroll so short viewports never clip controls; desktop keeps h-160. */}
-      <div className="ea-panel relative flex h-160 max-h-full w-full max-w-2xl flex-col items-center rounded-2xl bg-white p-8 text-center text-black shadow-sm max-md:my-auto max-md:h-auto max-md:min-h-96 max-md:overflow-y-auto max-md:p-5">
+      <div className="ea-panel relative flex h-160 max-h-full w-full max-w-2xl flex-col items-center rounded-2xl bg-white p-8 text-center text-black shadow-sm max-md:my-auto max-md:h-120 max-md:overflow-y-auto max-md:p-5">
         <div className="absolute left-8 top-8 flex gap-2 max-md:left-5 max-md:top-5">
           <button type="button" className={round} aria-label="Previous" disabled={step === 0 || done || sending} onClick={() => go(step - 1)}><Icon d="M15 18l-6-6 6-6" /></button>
           <button type="button" className={round} aria-label="Next" disabled={done || !valid || step === STEPS.length - 1} onClick={next}><Icon d="M9 18l6-6-6-6" /></button>
