@@ -5,7 +5,7 @@ import MobileMenu from "@/components/mobile-menu";
 const links = [
   { label: "Research", href: "/research" },
   { label: "Company", href: "/company" },
-  { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Brand", href: "/brand" },
 ];
 
 export default function Navbar() {

@@ -9,7 +9,6 @@ const columns: { title: string; links: { label: string; href: string; target?: s
     links: [
       { label: "Research", href: "/research" },
       { label: "Company", href: "/company" },
-      { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Brand assets", href: "/brand" },
     ],
   },

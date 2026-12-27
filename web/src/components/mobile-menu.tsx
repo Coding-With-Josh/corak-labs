@@ -95,7 +95,7 @@ export default function MobileMenu({ links }: { links: { label: string; href: st
                 }}
                 className="mt-7 flex h-14 w-56 cursor-pointer items-center justify-center rounded-full bg-black text-base tracking-tight text-white active:scale-98"
               >
-                Get early access
+                Join early access
               </button>
               <Link href="mailto:hello@coraklabs.com" className="mt-4 text-xs text-neutral-500">
                 hello@coraklabs.com

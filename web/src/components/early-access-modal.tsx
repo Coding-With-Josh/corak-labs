@@ -80,7 +80,7 @@ export default function EarlyAccess() {
         onClick={() => setOpen(true)}
         className="mt-10 flex h-12 min-w-fit cursor-pointer items-center justify-center rounded-full bg-black px-6 text-xl tracking-tight text-white transition-all hover:bg-neutral-800 active:scale-98 max-md:mt-7 max-md:h-14 max-md:w-56 max-md:scale-85"
       >
-        Get early access
+        Join early access
       </button>
       {open && <EarlyAccessModal onClose={() => setOpen(false)} />}
     </>
@@ -142,7 +142,7 @@ export function EarlyAccessModal({ onClose }: { onClose: () => void }) {
 
   // Render on <body>, and keep clicks from reaching whatever opened the modal.
   return createPortal(
-    <div data-lenis-prevent onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Get early access" className={`fixed inset-0 z-50 flex items-center justify-center p-4 max-md:h-dvh max-md:items-start max-md:overflow-y-auto ${closing ? "ea-close" : ""}`}>
+    <div data-lenis-prevent onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Join early access" className={`fixed inset-0 z-50 flex items-center justify-center p-4 max-md:h-dvh max-md:items-start max-md:overflow-y-auto ${closing ? "ea-close" : ""}`}>
       <style>{CSS}</style>
       <div className="ea-fade absolute inset-0 bg-black/40" onClick={close} />
       {joined && (
