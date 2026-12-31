@@ -5,6 +5,8 @@
 
 P-RAR should not be positioned as the first framework to recognize behavioral regularities, relate actions to context, or update personalized predictions. Those components have substantial prior art. Its defensible opportunity is narrower: to define and test an inspectable, privacy-conscious, small-data lifecycle for personal behavior timing, with Recognition, Assimilation, and Retention as distinct and ablatable functions. Whether that combination is scientifically distinct or useful remains untested.
 
+> **Revision note (2026-12-30, aligned to Specification v0.1 draft rev 2):** Terminology aligned to spec draft rev 2: Assimilation is specified as **Collection, Processing, Induction** (H1–H5 candidates; Induction selects by record). **Induction expands the earlier single-model plan** and is not claimed as new (it uses established forecaster-combination methods). Retention includes store/recall/replay/update-table/forget. 80/20 remains a known exponential-smoothing form (H4). No novelty/validation claim added.
+
 ## Scope and source documents
 
 This assessment follows the [Corak Labs Company Profile](https://docs.google.com/document/d/1Zexy-XNFWpjthqs3Yn8B_Ls3JPk975ClnDE5HgzfltU/edit) and [P-RAR Concept Document](https://docs.google.com/document/d/1QQ8ZI8BJbuqxG_FxPYi_BSmKVi27Wb4FMVX3uO0DlrQ/edit). The documents place Corak Labs at the research stage, describe P-RAR as conceptual, and name Corak Rex as the proposed first product. No implementation or experiment results are claimed.
@@ -41,9 +43,9 @@ Even if a cross-habit feature improves prediction, it supports conditional assoc
 
 ## The 80/20 rule is a known smoothing form, not yet a contribution
 
-If the proposed update is `new_state = 0.8 × old_state + 0.2 × newest_observation`, it is equivalent to simple exponential smoothing with α = 0.2. This rule has a long history in forecasting.[10] It assigns geometrically declining weights to the past and is not a unique retention principle. P-RAR must specify what “stored pattern” means, when observations enter the update, whether absences count, how missing logs are handled, and how exceptions are protected without blocking real change.
+If the proposed update is `new_state = 0.8 × old_state + 0.2 × newest_observation`, it is equivalent to simple exponential smoothing with α = 0.2. This rule has a long history in forecasting.[10] It assigns geometrically declining weights to the past and is not a unique retention principle. In spec draft rev 2 this appears as candidate H4 (time smoothing; occurrence uses all days), not as a standalone validated retention mechanism. P-RAR must specify what “stored pattern” means, when observations enter the update, whether absences count, how missing logs are handled, and how exceptions are protected without blocking real change.
 
-A credible comparison would include a fixed 80/20 smoother, recent-window averages, tuned exponential smoothing under leakage-free inner validation, and an update that is robust to one-off deviations. The four-week pilot can compare simple versions descriptively. It cannot support wide parameter searches or validate a general drift detector.
+A credible comparison would include a fixed 80/20 smoother (H4), recent-window (H3), expanding-history (H1), and Induction selection over candidates, under leakage-free evaluation. The four-week pilot can compare simple versions descriptively. It cannot support wide parameter searches or validate a general drift detector.
 
 ## What can and cannot be claimed as a contribution
 
@@ -56,7 +58,7 @@ A credible comparison would include a fixed 80/20 smoother, recent-window averag
 
 ## Defensible positioning for Corak Labs
 
-A defensible current description is: **P-RAR is a proposed research framework that organizes personal behavior modeling into three testable functions—Recognition of recurring observed patterns, Assimilation of contextual and cross-behavior relationships, and Retention through conservative updates as new observations arrive.** Its scientific purpose is to test whether this organization helps a personalized assistant make more accurate, calibrated, and user-controllable predictions from sparse behavioral logs.
+A defensible current description is: **P-RAR is a proposed research framework that organizes personal behavior modeling into three testable functions—Recognition of recurring observed patterns, Assimilation of contextual and cross-behavior relationships, and Retention through conservative updates as new observations arrive.** In spec draft rev 2, Assimilation is operationalized as **Collection, Processing, and Induction** (candidate conclusions H1–H5 selected by record); this expands the earlier single-model plan and remains unvalidated. Its scientific purpose is to test whether this organization helps a personalized assistant make more accurate, calibrated, and user-controllable predictions from sparse behavioral logs.
 
 A stronger future contribution could be a validated low-data method for personal routine-time prediction that demonstrates incremental value from a cross-habit relationship, adapts to real changes without overreacting to isolated days, and exposes its evidence to the user. That contribution would be about the tested mechanism and user-centered implementation, not merely the P-RAR label.
 

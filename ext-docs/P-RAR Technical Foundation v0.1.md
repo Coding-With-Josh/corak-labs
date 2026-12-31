@@ -5,6 +5,8 @@
 
 P-RAR can be made technically testable as a three-stage personalized forecasting process, but it is not yet a single algorithm. This version defines observations, patterns, dependencies, uncertainty, predictions, and updates while preserving the names Recognition, Assimilation, and Retention. It chooses low-complexity, inspectable starting methods for a first experiment. It does not claim that these methods are novel or validated.
 
+> **Revision note (2026-12-30, aligned to Specification v0.1 draft rev 2):** This document is retained as historical technical foundation. The draft `P-RAR Specification v0.1.md` refines and expands it: Assimilation is now specified as three sub-stages (**Collection, Processing, Induction**) with candidate conclusions H1–H5 and Induction selecting by record. **Induction expands the earlier single-model Assimilation plan in this document; it does not replace the need to beat simple baselines (H1 is the bar).** The spec also makes visibility (`V(τ)`), append-only records, replay, and forecast-record rules explicit. This foundation remains useful context; where it conflicts with the spec draft, the spec draft governs v0.1 implementation work, pending owner reconciliation/freeze (spec §11). Not frozen, not validated, not novel.
+
 ## 1. Scope and conceptual boundaries
 
 This formulation follows the [Corak Labs Company Profile](https://docs.google.com/document/d/1Zexy-XNFWpjthqs3Yn8B_Ls3JPk975ClnDE5HgzfltU/edit) and [P-RAR Concept Document](https://docs.google.com/document/d/1QQ8ZI8BJbuqxG_FxPYi_BSmKVi27Wb4FMVX3uO0DlrQ/edit). Recognition means identifying recurring patterns in observed behavior. Assimilation means estimating contextual and cross-behavior relationships that may improve predictions. Retention means preserving and updating learned quantities as observations arrive.
@@ -95,15 +97,44 @@ Confidence has at least two parts. **Occurrence confidence** concerns whether th
 
 ## 5. Assimilation
 
-Assimilation uses context and other recognized patterns to estimate conditional relationships. Its purpose in v0.1 is predictive. A learned association does not establish causal influence. Existing methods already model interdependent and periodic human actions, including personalized temporal point-process approaches.[4] [5]
+> **Revision note (2026-12-30, spec draft rev 2 alignment):** Assimilation is expanded from the earlier single-model plan into three sub-stages: **Collection, Processing, and Induction** (name kept: "Induction"). This expands the earlier plan below; it does not lower the bar — Induction must beat H1 (usual/independent-history baseline) on the same forecast days. The weighting/selection rule follows established forecaster-combination methods and is not claimed as new (spec refs [1][2]). Learning from user selections is specified but **not active in v0.1**.
 
-Let `x_d` contain only features available at the forecast origin. Candidate terms include intercept, weekend indicator, day-of-week, a seasonal time feature, and the time of another behavior if that time is already observed. For a target clock time, a simple circular-linear model can regress the target’s sine and cosine components:
+Assimilation uses recognized patterns and eligible context to produce a forecast conclusion. Its purpose in v0.1 is predictive. A learned association does not establish causal influence.
 
-`m_d = B x_d`, where `m_d = (m_cos,d, m_sin,d)`.
+### 5.1 Collection (spec §5.1)
 
-If `||m_d||` is safely nonzero, the predicted direction is `atan2(m_sin,d, m_cos,d)`. A probabilistic alternative models `θ_d` with a von Mises distribution whose mean direction depends on `x_d` and whose concentration expresses timing precision. Regularization or a prior can reduce unstable estimates when each person has few observations. Any parameter selection must occur inside training history, not on the final forecast dates.
+For one person, behavior, date, task, and issue time `τ`, Collection builds the evidence set. It admits only: the target behavior's visible history (`V(τ)`), patterns Recognition derived from that history, the target day's type, and (conditional task only) the companion history plus today's companion time. Nothing received at or after `τ` may enter.
 
-### 5.1 Forecast tasks are different information sets
+### 5.2 Processing (spec §5.2)
+
+Processing passes over the evidence several times. Each pass tests a different explanation and yields one candidate conclusion (probability, time, or abstention). Repeating the same calculation on the same data adds no evidence.
+
+| Candidate | Explanation tested | Evidence used |
+|---|---|---|
+| H1 Usual | Long-run pattern | All earlier days |
+| H2 Day type | Weekdays and weekends differ | Earlier days of target day type |
+| H3 Recent | Routine changed lately | Last 7 known days (occurrence); last 7 occurrence times (timing) |
+| H4 Smoothed | Recent days matter gradually more | Times smoothed with α=0.2; all days for occurrence |
+| H5 After companion | Timing follows companion behavior | Days with both events; conditional task only |
+
+H1–H3 apply Recognition formulas to their subset. H4 uses circular-vector smoothing `r_t = (1-α) r_{t-1} + α v(y_t)` (state stored unnormalized; normalized only to read time; occurrence uses all days). H5 fits ridge regression over earlier days with both events using `x_k=(1, cosφ_k, sinφ_k, w_k)` (weekend indicator `w`, intercept not penalized, λ proposed = 1); predicted time is the direction of the fitted vector; occurrence is estimated from earlier days with a companion event.
+
+Proposed activation gates (configurable): occurrence >= 3 known days in subset; timing >= 3 occurrence times and vector length >= 0.5; H5 needs 5 training days.
+
+### 5.3 Induction (spec §5.3)
+
+Induction weighs candidate conclusions against their record for this person/behavior/task (separately for occurrence and timing) and selects the best supported one.
+
+- **Loss (after outcome known):** `ℓ_occ_i=(q_i-o)^2`; `ℓ_time_i=d(μ_i,y)/720` (timing scored only when occurred).
+- **Weights:** `p_i = exp(-η L_i) / Σ_{j∈A} exp(-η L_j)`, `L_i` starts at 0 (η proposed = 2), active candidates `A` only.
+- **Learning:** `L_i <- L_i + ℓ_i - Σ_{j∈A} p_j ℓ_j` for active candidates; abstaining candidates neither rewarded nor penalized.
+- **Selection:** greatest weight wins; ties go to lowest candidate number. Alternatives are kept. Times are not averaged.
+- **Interval (proposed):** selected time ± 80th percentile (nearest rank) of distances between that candidate's evidence and its time; H5 uses training residuals. Coverage must be measured, not assumed.
+- **Abstention:** if readiness not met or no candidate active, record reason and give no value.
+
+A weight ranks candidates; it is not the probability a candidate is correct.
+
+### 5.4 Forecast tasks are different information sets
 
 A day-ahead prediction of behavior `j` on day `d` uses only information available before day `d` begins:
 
@@ -113,9 +144,19 @@ It cannot use that day’s wake time, workout progress, or any other event obser
 
 `p(y_(workout,d), S_(workout,d) | H_(d−1), calendar_d, y_(wake,d))`.
 
-The conditional model can test whether wake timing adds predictive information, but its scores must be reported separately from day-ahead scores. If the wake time is not available by the workout forecast’s issue time, it cannot be used.
+The conditional model can test whether wake timing adds predictive information, but its scores must be reported separately from day-ahead scores. If the wake time is not available by the workout forecast’s issue time, it cannot be used. Per spec: conditional `τ` is one second after the companion record is received (proposed), and a conditional forecast is scored only if the target had not occurred by `τ`.
 
-### 5.2 Architectural alternatives for Assimilation
+### 5.5 Historical (pre-rev-2) single-model plan (kept for context)
+
+The earlier plan below is preserved as history. It informed H5 and the baseline comparisons, but v0.1 implementation follows the spec's candidate/Induction structure above.
+
+Assimilation was previously framed as a single small conditional model. Candidate terms included intercept, weekend indicator, day-of-week, a seasonal time feature, and the time of another behavior if that time is already observed. For a target clock time, a simple circular-linear model can regress the target’s sine and cosine components:
+
+`m_d = B x_d`, where `m_d = (m_cos,d, m_sin,d)`.
+
+If `||m_d||` is safely nonzero, the predicted direction is `atan2(m_sin,d, m_cos,d)`. A probabilistic alternative models `θ_d` with a von Mises distribution whose mean direction depends on `x_d` and whose concentration expresses timing precision. Regularization or a prior can reduce unstable estimates when each person has few observations. Any parameter selection must occur inside training history, not on the final forecast dates.
+
+#### Architectural alternatives considered (historical)
 
 | Structure | What it represents | Advantages | Costs and risks | Assessment for first experiment |
 |---|---|---|---|---|
@@ -129,9 +170,23 @@ For the first test, Assimilation should be the simplest model that isolates the 
 
 ## 6. Retention
 
-Retention updates occurrence probability and event-time pattern as new valid observations arrive. The update must be defined separately for observed occurrence, observed non-occurrence, and missing log. For example, a missing day leaves both occurrence and time state unchanged; a known non-occurrence updates occurrence probability but adds no time; an observed event updates both.
+> **Revision note (2026-12-30, spec draft rev 2 alignment):** Spec §6 defines Retention as store/recall/update/forget (log integrity + replayable state), while recency behavior is represented by Processing candidates H3/H4 and Induction selection. The 80/20 proposal remains the H4 smoothing interpretation (α=0.2), not a novel mechanism. Occurrence estimates do not decay under H4 (spec §11 recommendation).
 
-### 6.1 Interpreting the 80/20 proposal
+Retention stores what was observed and concluded, and recalls it whenever needed (spec §6).
+
+- **Store:** event log, forecast records, any user picks (not active in v0.1), and specification versions are permanent records. Counts, time states, and Induction losses are derived and rebuildable.
+- **Recall:** for person/behavior/task/`τ`, return visible history, patterns, candidate weights, and past forecasts. Same request returns same result.
+- **Update table:**
+
+| Day's status | Occurrence | Timing |
+|---|---|---|
+| occurred | Updates | Updates |
+| did_not_occur | Updates | Unchanged |
+| unobserved | Unchanged | Unchanged |
+
+- **Forget:** H3/H4 give recent behavior more influence without erasing the log. Deleting a person removes their records and everything derived from them.
+
+### 6.1 Interpreting the 80/20 proposal (historical context; maps to H4)
 
 If the time estimate is a single state `s_t`, the proposed update can be written
 
@@ -162,17 +217,17 @@ For v0.1, compare α=0.2 with a seven-day or seven-observation window and an ind
 
 ## 7. Stage interaction and end-to-end definition
 
-At forecast origin `τ`, the system performs the following computation:
+At forecast origin `τ`, the system performs the following computation (spec §7 replay procedure is authoritative for v0.1 implementation):
 
-1. **Recognition:** use observed data `H_τ` to estimate recurrence, time distribution, evidence quantity, and uncertainty for each behavior.
-2. **Assimilation:** for a specified forecast task, condition the target distribution on eligible context and recognized companion patterns available at `τ`.
-3. **Retention:** after outcome data become available, update the stored occurrence and time states under the declared update rule. The forecast itself is never revised retroactively for evaluation.
+1. **Recognition:** use visible data `V(τ)` to estimate recurrence, time distribution, evidence quantity, and uncertainty for each behavior.
+2. **Assimilation (Collection/Processing/Induction):** build the eligible evidence set for the task; run candidate conclusions H1–H5 (each testing a different explanation); weigh active candidates by record and select one (keep alternatives). Only information visible at `τ` may enter.
+3. **Retention:** store the issued forecast record (never revised), update stored states only from valid outcomes per the update table, and support replay/recall/deletion. The forecast itself is never revised retroactively for evaluation.
 
 A compact end-to-end target is:
 
 `P(S_(j,d), Y_(j,d) | H_τ, X_(d,τ); Φ_τ)`
 
-where `Φ_τ` contains the retained model state at origin `τ`, and `X_(d,τ)` contains only context known by `τ`. After the observation is validated, a transition function updates `Φ_(τ+) = U(Φ_τ, o_(u,j,d))`. The complete model, thresholds, and update rule must be versioned so every forecast can be reproduced.
+where `Φ_τ` contains the retained/rebuildable model state at origin `τ`, and `X_(d,τ)` contains only context known by `τ`. After the observation is validated, a transition function updates `Φ_(τ+) = U(Φ_τ, o_(u,j,d))`. The complete model, thresholds, and update rule must be versioned so every forecast can be reproduced. Late logs/corrections/deletions are handled by replay; issued forecast records are not changed.
 
 ## 8. Confidence, calibration, and abstention
 
@@ -182,9 +237,9 @@ The system should abstain or display “not enough evidence” when there are to
 
 ## 9. Proposed v0.1 implementation boundary
 
-A suitable research prototype can be a local/offline data pipeline with explicit event status, local timestamps, forecast issue logs, a one-pattern circular summary, a Beta occurrence model, and a small conditional regression. It can compare a fixed exponential update with rolling and expanding history. It should generate predictions and explanations for analysis, but it need not take actions or send unsolicited reminders.
+A suitable research prototype can be a local/offline data pipeline with explicit event status, local timestamps, forecast issue logs, append-only/correctable records, visibility rule `V(τ)`, replay, a one-pattern circular summary, a Beta occurrence model, candidate conclusions H1–H5, and Induction (with H1 as the required comparison bar). It should compare Induction against H1 (primary), plus a 7-day window, H4 alone, and an equal-weight average on the same days (spec §8). It should generate predictions and explanations for analysis, but it need not take actions or send unsolicited reminders.
 
-Do not build a neural sequence model, passive sensing stack, general dependency graph discovery, or production memory service yet. The available design has two behaviors, a short series, and no demonstrated benefit over simple baselines. The first implementation should make data lineage, forecast-time availability, and user deletion easier than model complexity.
+Do not build a neural sequence model, passive sensing stack, general dependency graph discovery, or production memory service yet. The available design has two behaviors, a short series, and no demonstrated benefit over simple baselines. The first implementation should make data lineage, forecast-time availability, and user deletion easier than model complexity. Learning from user selections is specified but not active in v0.1.
 
 ## References
 

@@ -22,15 +22,16 @@ The research docs in this repo are explicit that P-RAR has not been implemented 
 P-RAR is defined in the repo's research docs as a three-stage personalized forecasting process:
 
 - **Recognition** — identify recurring behavioral patterns in observed data.
-- **Assimilation** — estimate contextual / cross-behavior relationships that may improve predictions.
-- **Retention** — preserve and update learned quantities as new observations arrive.
+- **Assimilation** — estimate contextual / cross-behavior relationships that may improve predictions. In spec draft rev 2 this is expanded into **Collection, Processing, and Induction** (H1–H5 candidates; Induction selects by record). Induction expands the earlier single-model plan.
+- **Retention** — preserve and update learned quantities as new observations arrive; store/recall/replay state.
 
-The current target is event-occurrence and event-time prediction (not psychological habit strength). The roadmap's next milestone is a protocol-ready v0.1 specification plus a no-leakage forecast benchmark before any participant pilot.
+The current target is event-occurrence and event-time prediction (not psychological habit strength). Learning from user selections is specified but not active in v0.1. The roadmap's next milestone is a protocol-ready v0.1 specification plus a no-leakage forecast benchmark before any participant pilot.
 
 Relevant docs (from repo root):
 
-- `ext-docs/P-RAR Technical Foundation v0.1.md` — definitions, observation model, stage candidates, and v0.1 implementation boundary.
-- `ext-docs/P-RAR Experimental Protocol v0.1.md` — study/protocol design.
+- `ext-docs/P-RAR Specification v0.1.md` — draft rev 2 spec (data model, forecast rules, H1–H5, Induction, replay, conformance tests). Not frozen/validated/reconciled.
+- `ext-docs/P-RAR Technical Foundation v0.1.md` — historical foundation; aligned by revision note to spec draft rev 2.
+- `ext-docs/P-RAR Experimental Protocol v0.1.md` — study/protocol design (reconciliation notes added; not yet frozen with spec).
 - `ext-docs/P-RAR Research Roadmap.md` — sequencing, decision gates, and what not to build yet.
 - `ext-docs/P-RAR Research Gap and Positioning.md` — positioning against prior work.
 

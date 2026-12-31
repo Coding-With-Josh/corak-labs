@@ -5,6 +5,8 @@
 
 The first P-RAR study should be an exploratory feasibility and forecast-evaluation pilot, not a confirmatory test of habit formation or framework superiority. Four weeks of two behavior logs can test whether participants can provide usable data and whether explicitly defined P-RAR variants improve time predictions over history-only baselines. It cannot establish psychological habit strength, causal relationships, or broad generalizability.
 
+> **Revision note (2026-12-30, aligned to Specification v0.1 draft rev 2):** This protocol is retained but **not yet reconciled/frozen** with the spec draft. The spec expands Assimilation into Collection/Processing/Induction with candidates H1–H5; **Induction expands the earlier single-model plan**. Where this protocol conflicts with the spec draft, reconcile before freezing/recruitment (spec §11). Key reconciliations to apply in the next protocol revision: use spec visibility rule `V(τ)`/append-only records/current-record rule; primary model comparison = Induction vs H1 (usual) on same days, plus 7-day window/H4/equal-weight-average baselines; conditional forecast scored only if target had not occurred by `τ`; keep feasibility/ethics/safety safeguards unchanged. Not validated, not novel.
+
 ## 1. Source proposal and purpose
 
 This protocol starts from the [P-RAR Concept Document](https://docs.google.com/document/d/1QQ8ZI8BJbuqxG_FxPYi_BSmKVi27Wb4FMVX3uO0DlrQ/edit), which proposes 5–10 volunteers logging two daily habits over four weeks, with comparisons against “same as yesterday,” a seven-day average, and models with and without assimilation. It preserves Recognition, Assimilation, and Retention as the proposed stages. The [Company Profile](https://docs.google.com/document/d/1Zexy-XNFWpjthqs3Yn8B_Ls3JPk975ClnDE5HgzfltU/edit) describes P-RAR as conceptual and reports no released product or experimental results.
@@ -80,22 +82,36 @@ Issue the forecast before the next local calendar day begins, using only data av
 
 For the secondary assimilation test, predict the workout time only after that day’s wake time has been logged and before the workout begins. Record the forecast issue time. Compare the conditional model against the same model family using the workout’s independent history but not that day’s wake-time value. Report these results separately from day-ahead results. They answer a different question because the conditional model has additional information.
 
+Per spec draft rev 2: conditional `τ` is one second after the companion record is received (proposed/configurable); a conditional forecast is scored only if the target had not occurred by `τ`. Without a companion event, no conditional forecast is issued.
+
 If the wake time is entered retrospectively after the workout, it is ineligible as a predictor. If there is no valid wake observation before the workout prediction, skip the conditional prediction and report its coverage.
 
 ## 8. Candidate models and baselines
 
-The operational P-RAR v0.1 model should be frozen before outcomes are inspected. A reasonable first implementation uses Recognition for a minimum-evidence pattern and uncertainty summary, Assimilation for a small circular regression using only eligible context, and Retention for a specified exponential or window update. A framework label without a reproducible algorithm is not an evaluable model.
+The operational P-RAR v0.1 model should be frozen before outcomes are inspected. Per Specification v0.1 draft rev 2, the v0.1 implementation uses Recognition + Assimilation (Collection/Processing/Induction) + Retention (store/recall/replay/update-table). Processing produces candidate conclusions H1–H5; Induction selects among active candidates by record (H1 is the required bar Induction must beat). A framework label without a reproducible algorithm is not an evaluable model.
+
+### 8.1 Spec-aligned candidates / baselines (primary)
+
+| Model | Definition for the pilot |
+|---|---|
+| H1 Usual (primary baseline) | Long-run pattern from all earlier days (Recognition formulas on full eligible subset). Primary comparison: Induction vs H1 on same days where both forecast. |
+| H2 Day type | Earlier days of the target day type (weekday/weekend). |
+| H3 Recent (7-day window) | Last 7 known days for occurrence; last 7 occurrence times for timing. |
+| H4 Smoothed | Times smoothed by circular-vector update with α=0.2; all days for occurrence (no occurrence decay). |
+| H5 After companion (conditional only) | Ridge regression over earlier days with both events; features `(1, cosφ, sinφ, w)`; intercept not penalized; λ proposed = 1; needs 5 training days. |
+| Equal-weight average | Equal-weight average of active candidates (diagnostic baseline; times not averaged into a single "mean routine" for selection — use only as explicitly defined evaluation baseline). |
+| Induction (full v0.1 selector) | Weighs active candidates by record per person/behavior/task and occurrence/timing; selects greatest weight; keeps alternatives. |
+
+### 8.2 Historical/additional simple baselines (kept for context)
+
+These baselines from the earlier protocol draft remain useful comparators where feasible; they must be pre-specified and reported separately (not used to replace the spec's primary H1 comparison).
 
 | Model | Definition for the pilot |
 |---|---|
 | Last observed / same as yesterday | Predict the most recent observed event time. If it did not occur yesterday, use the most recent earlier occurrence and record the fallback. |
 | Moving average | Circular mean of the latest three eligible occurrence times; specify whether the window is observations or calendar days. |
-| Seven-day average | Circular mean of observed occurrence times in the prior seven calendar days. This is the concept document’s principal average baseline. |
-| Exponential moving average | Circular-vector update with α = 0.20, matching the proposal’s 80/20 interpretation. Include pre-specified α sensitivity values, not a test-set tuned value. |
-| Same weekday last week | Use the most recent available observation from the same weekday, when available. Treat as a secondary weekly-seasonality baseline because short series provide few repeats. |
-| Independent-history model | Predict each behavior from only its own prior observations, with the same time representation and update rule used in its conditional counterpart. |
-| Context-only model | Use weekday/weekend or day-of-week, but not the companion habit’s time. This separates calendar effects from cross-behavior information. |
-| Assimilation model | Add the eligible companion event and pre-specified context to the independent-history model. For workout timing, wake time is eligible only in the conditional task. |
+| Seven-day average | Circular mean of observed occurrence times in the prior seven calendar days. |
+| Same weekday last week | Use the most recent available observation from the same weekday, when available. Secondary weekly-seasonality baseline. |
 
 The forecast must not be selected from whichever baseline performs worst after the fact. Compare against the strongest pre-specified baseline for the same task. “Last observed,” calendar averages, and exponential smoothing are standard simple forecasting comparators.[5]
 
@@ -105,13 +121,15 @@ Use the same observation history, forecast dates, and tuning budget for each var
 
 | Variant | Component removed or changed | Question answered |
 |---|---|---|
-| Full P-RAR v0.1 | Recognition, Assimilation, and Retention included. | What is the performance of the specified complete candidate? |
+| Full P-RAR v0.1 (Induction over H1–H5) | Recognition, Assimilation (Collection/Processing/Induction), and Retention included. | What is the performance of the specified complete candidate? |
+| H1 only (no candidate selection) | Use H1 Usual only; no Induction selection across candidates. | Does Induction/candidate selection add value over the long-run baseline? (primary spec comparison) |
+| No H5 / no companion context | Remove H5 After companion (and any companion feature use). | Does conditional companion/context information add predictive information? |
 | No Recognition pattern gate | Forecast from raw eligible history without requiring a detected recurring pattern or confidence threshold. | Does an explicit recurrence/readiness rule improve reliability, coverage, or error? |
-| No Assimilation | Remove companion-behavior and context predictors; retain independent history and update rule. | Does conditional relationship modeling add predictive information? |
-| No Retention update | Fit/initialize from the first seven days, then freeze parameters/state for the scored period. | Does updating after new observations help versus a fixed pattern? |
-| Retention alternatives | Replace α=0.20 with expanding mean and a declared recent window. | How sensitive are results to forgetting choices? |
+| No Retention update / frozen state | Fit/initialize from the first seven days, then freeze parameters/state for the scored period. | Does updating after new observations help versus a fixed pattern? |
+| H4 / H3 / equal-weight alternatives | Use H4 alone, H3 alone, or equal-weight average instead of Induction. | How sensitive are results to recency/selection choices? |
+| Best single candidate after the fact (diagnostic only) | Select best candidate retrospectively. | Upper-bound diagnostic only; not a valid deployment claim. |
 
-An ablation is informative only if the component changes are specified before evaluation. The no-Recognition variant should not be presented as “no data”; it is a comparison with no explicit pattern gate. The no-Retention variant is a diagnostic, not necessarily a viable product model.
+An ablation is informative only if the component changes are specified before evaluation. The no-Recognition variant should not be presented as “no data”; it is a comparison with no explicit pattern gate. The no-Retention variant is a diagnostic, not necessarily a viable product model. Do not tune on test days.
 
 ## 10. Outcomes and metrics
 

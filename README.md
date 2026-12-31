@@ -36,6 +36,8 @@ Other scripts: `pnpm build`, `pnpm start`, `pnpm lint`.
 
 P-RAR (Recognition, Assimilation, Retention) is the proposed research framework described in `ext-docs/`. The docs define it as a testable personalized forecasting process, but they also state that P-RAR has not been implemented or validated.
 
+Current spec draft: `ext-docs/P-RAR Specification v0.1.md` (draft rev 2, 2026-12-30; not frozen, not validated, not yet reconciled with the Experimental Protocol). It expands Assimilation into **Collection, Processing, and Induction** (H1–H5 candidates; Induction selects by record). Induction expands the earlier single-model plan; learning from user selections is specified but not active in v0.1.
+
 The `core/v1` Cargo workspace is currently a placeholder:
 
 - `prar-core` has an empty `lib.rs`.
