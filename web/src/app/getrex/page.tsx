@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 const pageLinks = [
   { label: "Corak Rex", href: "/corak-rex" },
-  { label: "Research", href: "/research" },
+  { label: "R&D", href: "/research" },
   { label: "About", href: "/about" },
   { label: "Privacy Policy", href: "/privacy-policy" },
 ];

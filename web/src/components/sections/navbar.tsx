@@ -3,7 +3,7 @@ import Link from "next/link";
 import MobileMenu from "@/components/mobile-menu";
 
 const links = [
-  { label: "Research", href: "/research" },
+  { label: "R&D", href: "/research" },
   { label: "Company", href: "/company" },
   { label: "Brand", href: "/brand" },
 ];

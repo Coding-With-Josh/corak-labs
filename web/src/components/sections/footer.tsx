@@ -7,7 +7,7 @@ const columns: { title: string; links: { label: string; href: string; target?: s
   {
     title: "Pages",
     links: [
-      { label: "Research", href: "/research" },
+      { label: "R&D", href: "/research" },
       { label: "Company", href: "/company" },
       { label: "Brand assets", href: "/brand" },
     ],

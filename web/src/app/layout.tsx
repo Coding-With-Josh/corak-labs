@@ -60,7 +60,7 @@ const geistMono = Geist_Mono({
 
 const navLinks = [
   { label: "Corak Rex", href: "/corak-rex" },
-  { label: "Research", href: "/research" },
+  { label: "R&D", href: "/research" },
   { label: "About", href: "/about" },
   { label: "Privacy Policy", href: "/privacy-policy" },
 ];

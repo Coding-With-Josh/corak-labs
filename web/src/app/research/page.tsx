@@ -4,9 +4,9 @@ import Releases from "@/components/sections/research/releases";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Research",
+  title: "R&D",
   description:
-    "Research at Corak Labs explores AI that recognizes, understands and remembers patterns in human behavior.",
+    "R&D at Corak Labs explores AI that recognizes, understands and remembers patterns in human behavior.",
   alternates: { canonical: "/research" },
 };
 
@@ -16,7 +16,7 @@ export default function ResearchPage() {
       <main>
         <Navbar/>
         <div className="w-full mt-50 flex flex-col items-center justify-center">
-          <h1 className="text-2xl font-headline tracking-tighter max-w-4xl text-black text-center opacity-80">We’re leading research across inductive reasoning, pattern assimilation, and long-term retention; systems that adapt to human behaviour, shaping intelligence that remembers.</h1>
+          <h1 className="text-2xl font-headline tracking-tighter max-w-4xl text-black text-center opacity-80">We’re leading R&D across inductive reasoning, pattern assimilation, and long-term retention; systems that adapt to human behaviour, shaping intelligence that remembers.</h1>
         </div>
         <Releases />
         <CorakFooter/>
