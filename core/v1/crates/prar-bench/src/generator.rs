@@ -17,6 +17,14 @@ pub const N_DAYS: i32 = 75;
 pub const EVAL_START: i32 = 10;
 pub const EVAL_END: i32 = 60;
 
+/// Ground-truth parameters for the `companion_dependence` scenario:
+/// target_minute = COMPANION_CENTER_MIN + COMPANION_JITTER * u + TARGET_OFFSET_MIN
+///                 + TARGET_SLOPE * (companion_minute - COMPANION_CENTER_MIN) + noise.
+pub const COMPANION_CENTER_MIN: f64 = 350.0;
+pub const COMPANION_JITTER_MIN: i32 = 30;
+pub const TARGET_OFFSET_MIN: i32 = 120;
+pub const TARGET_SLOPE: f64 = 1.0;
+
 pub fn synthetic_person() -> PersonId {
     PersonId("synthetic-person".to_string())
 }
@@ -172,7 +180,7 @@ pub fn generate_log(scenario: Scenario, seed: u64) -> Vec<EventRecord> {
         let weekend = LocalDate::from_days_since_epoch(day).is_weekend(&prar_core::types::PrarConfig::default());
         let comp_missing = rng.unit() < if scenario == Scenario::MissingLogs { 0.08 } else { 0.03 };
         let comp_minute = if scenario == Scenario::CompanionDependence {
-            clamp_minute(350 + rng.range(-30, 30)) // 05:20..06:20
+            clamp_minute(COMPANION_CENTER_MIN as i32 + rng.range(-COMPANION_JITTER_MIN, COMPANION_JITTER_MIN))
         } else {
             clamp_minute(355 + rng.range(-20, 20)) // 05:35..06:15
         };
@@ -219,7 +227,13 @@ pub fn generate_log(scenario: Scenario, seed: u64) -> Vec<EventRecord> {
             Scenario::MissingLogs => minute = clamp_minute(480 + rng.range(-8, 8)),
             Scenario::MidnightCrossing => minute = clamp_minute(1435 + rng.range(-18, 18)),
             Scenario::CompanionDependence => {
-                minute = clamp_minute(comp_minute as i32 + 120 + rng.range(-5, 5));
+                // True effect: +1 target minute per companion minute, +120 min offset, ±5 noise.
+                minute = clamp_minute(
+                    COMPANION_CENTER_MIN as i32
+                        + TARGET_OFFSET_MIN
+                        + ((TARGET_SLOPE * (comp_minute as f64 - COMPANION_CENTER_MIN)).round() as i32)
+                        + rng.range(-5, 5),
+                );
             }
             Scenario::NoPattern => {
                 minute = clamp_minute(rng.range(0, 1439));

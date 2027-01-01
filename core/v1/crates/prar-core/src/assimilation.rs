@@ -3,7 +3,7 @@ use crate::recognition::{
     occurrence_probability_mean, recent_known_days, recent_occurrences, timing_summary, DayObservation,
 };
 use crate::store::Store;
-use crate::time::{angle_to_minute, d_circ, interval_around, nearest_rank_percentile, smooth_unit_vectors, unit_vec};
+use crate::time::{angle_to_minute, d_circ, interval_around, mean_direction, nearest_rank_percentile, smooth_unit_vectors, unit_vec, wrapped_diff_minutes};
 use crate::types::{
     AbstentionReason, CandidateConclusion, CandidateId, CandidateWeight,
     ForecastRequest, ForecastTask, PrarConfig, Status,
@@ -87,6 +87,20 @@ pub fn collect_evidence(store: &Store, req: &ForecastRequest, config: &PrarConfi
     }
 }
 
+/// Rev 3 timing activation gate (spec §5.2): R >= 0.5 AND n*R^2 >= 3, in addition to
+/// the minimum observation count. Closes the low-concentration / small-sample timing
+/// forecast vector (Phase 3 adversarial finding).
+fn timing_gate_ok(n: usize, r: Option<f64>, config: &PrarConfig) -> bool {
+    if n < config.candidate_min_occurrence_times {
+        return false;
+    }
+    let Some(rv) = r else { return false };
+    if !rv.is_finite() || rv < config.candidate_min_resultant_length {
+        return false;
+    }
+    (n as f64) * rv * rv >= config.candidate_min_resultant_squared_n
+}
+
 fn candidate_from_history(
     candidate: CandidateId,
     occ_history: &[DayObservation],
@@ -109,12 +123,10 @@ fn candidate_from_history(
     if n_times < config.candidate_min_occurrence_times {
         time_abstain.push(AbstentionReason::CandidateInsufficientData);
     }
-    if let Some(rv) = r {
-        if rv < config.candidate_min_resultant_length {
-            time_abstain.push(AbstentionReason::CandidateLowConcentration);
-        }
-    } else {
+    if matches!(r, None) || !r.unwrap().is_finite() {
         time_abstain.push(AbstentionReason::CandidateInsufficientData);
+    } else if !timing_gate_ok(n_times, r, config) {
+        time_abstain.push(AbstentionReason::CandidateLowConcentration);
     }
     let predicted_minute = if time_abstain.is_empty() { mu } else { None };
 
@@ -182,7 +194,7 @@ fn h4_candidate(history: &[DayObservation], config: &PrarConfig) -> CandidateCon
             }
         };
         let r = (rc * rc + rs * rs).sqrt();
-        if r < config.candidate_min_resultant_length || !r.is_finite() {
+        if !timing_gate_ok(minutes.len(), Some(r), config) {
             time_abstain.push(AbstentionReason::CandidateLowConcentration);
         } else {
             let mu = angle_to_minute(rs.atan2(rc));
@@ -215,12 +227,12 @@ fn h4_candidate(history: &[DayObservation], config: &PrarConfig) -> CandidateCon
     }
 }
 
-fn solve_4x4(mut a: [[f64; 4]; 4], mut b: [f64; 4]) -> Option<[f64; 4]> {
-    // Gaussian elimination with partial pivoting.
-    for i in 0..4 {
+fn solve_3x3(mut a: [[f64; 3]; 3], mut b: [f64; 3]) -> Option<[f64; 3]> {
+    // Gaussian elimination with partial pivoting; returns None on singular / non-finite systems.
+    for i in 0..3 {
         let mut pivot = i;
         let mut max = a[i][i].abs();
-        for r in (i + 1)..4 {
+        for r in (i + 1)..3 {
             if a[r][i].abs() > max {
                 max = a[r][i].abs();
                 pivot = r;
@@ -234,11 +246,11 @@ fn solve_4x4(mut a: [[f64; 4]; 4], mut b: [f64; 4]) -> Option<[f64; 4]> {
             b.swap(i, pivot);
         }
         let diag = a[i][i];
-        for j in i..4 {
+        for j in i..3 {
             a[i][j] /= diag;
         }
         b[i] /= diag;
-        for r in 0..4 {
+        for r in 0..3 {
             if r == i {
                 continue;
             }
@@ -246,7 +258,7 @@ fn solve_4x4(mut a: [[f64; 4]; 4], mut b: [f64; 4]) -> Option<[f64; 4]> {
             if factor == 0.0 {
                 continue;
             }
-            for j in i..4 {
+            for j in i..3 {
                 a[r][j] -= factor * a[i][j];
             }
             b[r] -= factor * b[i];
@@ -307,58 +319,94 @@ fn h5_candidate(
     let mut interval_low_minute = None;
     let mut interval_high_minute = None;
     if time_abstain.is_empty() {
-        // Build normal equations for two outputs (cos, sin).
-        let mut xtx = [[0.0f64; 4]; 4];
-        let mut xty_cos = [0.0f64; 4];
-        let mut xty_sin = [0.0f64; 4];
+        // Rev 3 H5 feature (spec §5.2): wrapped companion difference in hours from the
+        // circular mean companion time of the training rows (V(tau) only), plus weekend.
+        let Some((companion_mean, _, _)) = mean_direction(
+            &rows.iter().map(|r| r.companion_minute).collect::<Vec<_>>(),
+        ) else {
+            time_abstain.push(AbstentionReason::CandidateInsufficientData);
+            let mut abstention_reasons = occ_abstain;
+            for r in time_abstain {
+                if !abstention_reasons.contains(&r) {
+                    abstention_reasons.push(r);
+                }
+            }
+            return CandidateConclusion {
+                candidate: CandidateId::H5AfterCompanion,
+                occurrence_probability,
+                predicted_minute: None,
+                interval_low_minute: None,
+                interval_high_minute: None,
+                abstention_reasons,
+                evidence_known_days: known_days,
+                evidence_occurrence_times: rows.len(),
+            };
+        };
+        let feature = |comp_min: f64, weekend: bool| -> [f64; 3] {
+            [
+                1.0,
+                wrapped_diff_minutes(comp_min, companion_mean) / 60.0,
+                if weekend { 1.0 } else { 0.0 },
+            ]
+        };
+        // Normal equations for two circular outputs (cos, sin) on 3 features.
+        let mut xtx = [[0.0f64; 3]; 3];
+        let mut xty_cos = [0.0f64; 3];
+        let mut xty_sin = [0.0f64; 3];
         for row in rows {
             let (tc, ts) = unit_vec(row.target_minute);
-            let (pc, ps) = unit_vec(row.companion_minute);
-            let w = if row.is_weekend { 1.0 } else { 0.0 };
-            let x = [1.0, pc, ps, w];
-            for i in 0..4 {
-                for j in 0..4 {
+            let x = feature(row.companion_minute, row.is_weekend);
+            for i in 0..3 {
+                for j in 0..3 {
                     xtx[i][j] += x[i] * x[j];
                 }
                 xty_cos[i] += x[i] * tc;
                 xty_sin[i] += x[i] * ts;
             }
         }
-        // Ridge penalty: lambda * ||B_j||^2 for j>=1 (intercept not penalized)
-        for i in 1..4 {
+        // Ridge penalty: lambda * ||B_j||^2 for j>=1 (intercept not penalized).
+        for i in 1..3 {
             xtx[i][i] += config.lambda;
         }
-        let b_cos = solve_4x4(xtx, xty_cos);
-        let b_sin = solve_4x4(xtx, xty_sin);
+        let b_cos = solve_3x3(xtx, xty_cos);
+        let b_sin = solve_3x3(xtx, xty_sin);
         if let (Some(bc), Some(bs)) = (b_cos, b_sin) {
-            let (pc, ps) = unit_vec(companion_minute);
-            let w = if req.target_date.is_weekend(config) { 1.0 } else { 0.0 };
-            let x = [1.0, pc, ps, w];
-            let pred_cos = bc.iter().zip(x.iter()).map(|(a, b)| a * b).sum::<f64>();
-            let pred_sin = bs.iter().zip(x.iter()).map(|(a, b)| a * b).sum::<f64>();
-            let r = (pred_cos * pred_cos + pred_sin * pred_sin).sqrt();
-            if !r.is_finite() || r < config.candidate_min_resultant_length {
+            let x_today = feature(companion_minute, req.target_date.is_weekend(config));
+            let pred_cos: f64 = bc.iter().zip(x_today.iter()).map(|(a, b)| a * b).sum();
+            let pred_sin: f64 = bs.iter().zip(x_today.iter()).map(|(a, b)| a * b).sum();
+            let pred_len = (pred_cos * pred_cos + pred_sin * pred_sin).sqrt();
+            if !pred_len.is_finite() || pred_len < config.candidate_min_resultant_length {
                 time_abstain.push(AbstentionReason::CandidateLowConcentration);
             } else {
-                let mu = angle_to_minute(pred_sin.atan2(pred_cos));
-                predicted_minute = Some(mu);
-                // Interval uses training residuals (spec §5.3)
-                let mut residuals: Vec<f64> = rows
-                    .iter()
-                    .map(|row| {
-                        let (pc2, ps2) = unit_vec(row.companion_minute);
-                        let w2 = if row.is_weekend { 1.0 } else { 0.0 };
-                        let x2 = [1.0, pc2, ps2, w2];
-                        let pc_hat = bc.iter().zip(x2.iter()).map(|(a, b)| a * b).sum::<f64>();
-                        let ps_hat = bs.iter().zip(x2.iter()).map(|(a, b)| a * b).sum::<f64>();
+                // Training residuals: concentration R of the timing observations under this fit.
+                let mut residuals: Vec<f64> = Vec::with_capacity(rows.len());
+                for row in rows {
+                    let x2 = feature(row.companion_minute, row.is_weekend);
+                    let pc_hat: f64 = bc.iter().zip(x2.iter()).map(|(a, b)| a * b).sum();
+                    let ps_hat: f64 = bs.iter().zip(x2.iter()).map(|(a, b)| a * b).sum();
+                    let len2 = (pc_hat * pc_hat + ps_hat * ps_hat).sqrt();
+                    if len2 < 1e-12 || !len2.is_finite() {
+                        residuals.push(f64::NAN);
+                    } else {
                         let mu_hat = angle_to_minute(ps_hat.atan2(pc_hat));
-                        d_circ(mu_hat, row.target_minute)
-                    })
-                    .collect();
-                if let Some(delta) = nearest_rank_percentile(&mut residuals, config.interval_percentile) {
-                    let (lo, hi) = interval_around(mu, delta);
-                    interval_low_minute = Some(lo);
-                    interval_high_minute = Some(hi);
+                        residuals.push(d_circ(mu_hat, row.target_minute));
+                    }
+                }
+                let residual_r = mean_direction(&residuals).map(|(_, r, _)| r);
+                if !timing_gate_ok(rows.len(), residual_r, config) {
+                    time_abstain.push(AbstentionReason::CandidateLowConcentration);
+                } else {
+                    let mu = angle_to_minute(pred_sin.atan2(pred_cos));
+                    predicted_minute = Some(mu);
+                    let mut finite_residuals: Vec<f64> = residuals
+                        .into_iter()
+                        .filter(|v| v.is_finite())
+                        .collect();
+                    if let Some(delta) = nearest_rank_percentile(&mut finite_residuals, config.interval_percentile) {
+                        let (lo, hi) = interval_around(mu, delta);
+                        interval_low_minute = Some(lo);
+                        interval_high_minute = Some(hi);
+                    }
                 }
             }
         } else {
@@ -402,6 +450,9 @@ pub struct InductionState {
     // keyed by (person, behavior, task, outcome_kind, candidate) in store layer; this is per-key state.
     pub occurrence_losses: std::collections::BTreeMap<u8, f64>,
     pub timing_losses: std::collections::BTreeMap<u8, f64>,
+    /// Rev 3: past walk-forward timing errors of each active candidate (minutes),
+    /// appended only for days whose outcome was visible at that day's next issue time.
+    pub timing_errors: std::collections::BTreeMap<u8, Vec<f64>>,
 }
 
 impl InductionState {
@@ -410,6 +461,7 @@ impl InductionState {
         for c in CandidateId::all() {
             s.occurrence_losses.insert(c.number(), 0.0);
             s.timing_losses.insert(c.number(), 0.0);
+            s.timing_errors.insert(c.number(), Vec::new());
         }
         s
     }
@@ -422,6 +474,16 @@ impl InductionState {
     pub fn set_loss(&mut self, candidate: CandidateId, timing: bool, value: f64) {
         let map = if timing { &mut self.timing_losses } else { &mut self.occurrence_losses };
         map.insert(candidate.number(), value);
+    }
+
+    pub fn timing_errors_for(&self, candidate: CandidateId) -> &[f64] {
+        self.timing_errors.get(&candidate.number()).map(|v| v.as_slice()).unwrap_or(&[])
+    }
+
+    pub fn record_timing_error(&mut self, candidate: CandidateId, error: f64) {
+        if error.is_finite() {
+            self.timing_errors.entry(candidate.number()).or_default().push(error);
+        }
     }
 }
 
@@ -500,7 +562,11 @@ pub fn update_losses(
         }
         let loss = if timing {
             let (Some(pred), Some(actual)) = (c.predicted_minute, actual_minute) else { continue; };
-            d_circ(pred, actual) / 720.0
+            let error = d_circ(pred, actual);
+            // Rev 3 rule 4: record each active candidate's walk-forward timing error for
+            // the selected-candidate interval once 10 errors have accumulated.
+            state.record_timing_error(c.candidate, error);
+            error / 720.0
         } else {
             let (Some(q), Some(o)) = (c.occurrence_probability, actual_occurred) else { continue; };
             let o_f = if o { 1.0 } else { 0.0 };

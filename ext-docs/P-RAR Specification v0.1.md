@@ -1,6 +1,6 @@
 # P-RAR v0.1 Specification: Data Model and Forecast Rules
 
-Corak Labs · Draft, revision 2 · 30 December 2026
+Corak Labs · Draft, revision 3 · 31 December 2026
 
 This specification defines P-RAR v0.1: a three-stage method that forecasts whether and when a behavior will occur, from one person’s own history. **It is a draft: not frozen, not validated, and not yet reconciled with the Experimental Protocol.** It builds on Technical Foundation v0.1 and adds the three-stage form of Assimilation. Settings marked *(proposed)* are choices awaiting approval.
 
@@ -150,15 +150,15 @@ r_t=(1-\alpha)\,r_{t-1}+\alpha\,v(y_t)
 
 The state r is stored without normalizing; it is normalized only to read the time.
 
-H5 fits a ridge regression over earlier days, where φ is the companion’s angle, w is 1 on weekends, and the intercept is not penalized *(proposed: λ = 1)*:
+H5 fits a ridge regression over earlier days with both events. Let \bar\phi be the circular mean companion time of those training days, and let \Delta\phi_k be the companion time’s wrapped difference, in minutes, from \bar\phi (in (−720, 720]); the feature is \Delta h_k=\Delta\phi_k/60 in hours, w is 1 on weekends, and the intercept is not penalized *(proposed: λ = 0.1)*:
 
 ```latex
-\hat B=\arg\min_B\sum_k\lVert v(y_k)-Bx_k\rVert^2+\lambda\sum_{j\ge1}\lVert B_j\rVert^2,\qquad x_k=(1,\cos\phi_k,\sin\phi_k,w_k)
+\hat B=\arg\min_B\sum_k\lVert v(y_k)-Bx_k\rVert^2+\lambda\sum_{j\ge1}\lVert B_j\rVert^2,\qquad x_k=(1,\Delta h_k,w_k)
 ```
 
-The predicted time is the direction of the fitted vector for the target day. H5 estimates occurrence from earlier days with a companion event.
+The predicted time is the direction of the fitted vector for the target day, evaluated at \Delta h = (\phi_{\text{today}}-\bar\phi)_{\text{wrapped}}/60. H5 estimates occurrence from earlier days with a companion event. Rev 2 used x_k=(1,\cos\phi_k,\sin\phi_k,w_k) with λ=1; rev 3 replaces the cos/sin pair with the centered wrapped difference in hours and lowers λ to 0.1.
 
-*(proposed)* A candidate is active for occurrence with at least 3 known days in its subset. It is active for timing with at least 3 occurrence times and a vector length of at least 0.5. H5 also needs 5 training days.
+*(proposed)* A candidate is active for occurrence with at least 3 known days in its subset. A candidate is active for timing only if it has at least 3 occurrence times, **R ≥ 0.5 and nR² ≥ 3**, where n is the number of timing observations used by that candidate and R is its resultant length. For H1–H3, R and n are the circular concentration and count of that candidate’s occurrence times. For H4, R is the resultant length of the smoothed state vector and n is the count of occurrence times smoothed. For H5, R is the circular concentration of its training residuals (between each training target time and the fitted prediction at that training row) and n is the number of training days with both events; the fitted prediction vector must also be finite. H5 also needs 5 training days. The nR² ≥ 3 condition rejects concentrated-looking fits built from too few observations.
 
 ### 5.3 Induction
 
@@ -182,9 +182,15 @@ p_i=\frac{e^{-\eta L_i}}{\sum_{j\in A}e^{-\eta L_j}}
 L_i\leftarrow L_i+\ell_i-\sum_{j\in A}p_j\,\ell_j\qquad(i\in A)
 ```
 
-**Selection.** The forecast is the conclusion of the candidate with the greatest weight; ties go to the lowest number. The others are kept as alternatives. Times are not averaged, because an average of two real routines can fall where neither occurs.
+**Selection.** The time is the conclusion of the timing candidate with the greatest weight; ties go to the lowest number. The others are kept as alternatives. Times are not averaged, because an average of two real routines can fall where neither occurs. **Occurrence probability** is the Induction-weighted average of the active occurrence candidates:
 
-**Interval.** *(proposed)* The selected time plus or minus the 80th percentile (nearest rank) of the distances between that candidate’s evidence and its time. For H5, use its training residuals. Coverage must be measured, not assumed.
+```latex
+\hat q=\sum_{i\in A_{\text{occ}}}p_i\,q_i
+```
+
+where p_i are the occurrence weights above and A_occ is the active occurrence set. `selected_occurrence` remains the highest-weight candidate for the record; it no longer determines the reported probability by itself. If the active occurrence set is empty, or any weight or probability is not finite, the probability is withheld.
+
+**Interval.** *(proposed)* Once the selected timing candidate has at least 10 past walk-forward timing errors (its circular distances d(μ_i, y) on earlier days when it was active and the outcome was known, recorded before this forecast’s τ), the forecast interval is the selected time plus or minus the 80th percentile (nearest rank) of those errors. Until it has 10 such errors, use the revision 2 method: the 80th percentile of the distances between that candidate’s evidence and its time (for H5, its training residuals). Coverage must be measured, not assumed.
 
 **Abstention.** If readiness is not met, or no candidate is active, record the reason and give no value.
 
@@ -238,6 +244,28 @@ The primary comparison is Induction against H1 alone, on days where both forecas
 
 Settings are fixed on synthetic data and locked before real data. No setting is tuned on test days. Synthetic scenarios cover a stable routine, weekday and weekend differences, a sudden shift, gradual drift, two time modes, missing logs, midnight crossing, companion dependence and no pattern at all.
 
+**Reporting (rev 3).** Every scenario/task reports two explicitly separated day-set conventions:
+
+1. *Common-day sets:* as above, all six universal methods must emit the quantity being compared (Brier, a time, or an interval) on that day; H5 is scored on its own active subset of those exact days with Induction re-scored on the identical paired subset.
+2. *Own-forecast days:* each method is scored on all occurred days with a known minute where **that method itself** emitted a time (and, for coverage/width, an interval), with day counts printed.
+
+Both conventions report the **share of days answered**: the share of eligible scored days on which the method emitted a probability, a time, or both, alongside the abstention counts. The two conventions are never mixed in one denominator.
+
+### 8.1 Revision 3 success criteria
+
+Fixed in writing before any revision 3 run. Evaluated on the reserved test seeds 101..=140, once, with revision 2 and revision 3 side by side under default settings, the same synthetic logs, and the same skip rule; development seeds 1..=40 are used only to catch implementation bugs, never to adjust the rules. Every miss is reported; no engine or spec change is made to improve results.
+
+| # | Criterion | Decision rule |
+| --- | --- | --- |
+| 1 | `no_pattern`: Induction gives a time on under 10% of days | Rev 3 timing answered share over eligible scored days < 0.10, in both tasks separately. |
+| 2 | `stable_routine`, `sudden_shift`, `gradual_drift`: coverage 75–85% | Rev 3 Induction interval coverage on its own forecast occurred days within [0.75, 0.85] inclusive, in both tasks separately; common-day coverage reported alongside. |
+| 3 | Brier within 0.001 of H1, or better, in every scenario | Rev 3 Induction common-day Brier ≤ H1 common-day Brier + 0.001 in every scenario/task block; own-forecast Brier reported alongside. |
+| 4 | Weekend, shift and drift timing no more than 2 min worse than now, with at least 95% of the current days answered | For `weekday_weekend_differences`, `sudden_shift` and `gradual_drift`: mean timing error on days where both rev 2 and rev 3 emitted a time satisfies rev3 − rev2 ≤ +2.0 min, and rev 3’s count of days with a timing forecast is ≥ 0.95 × rev 2’s count over the identical eligible scored days, in both tasks separately. |
+
+Aggregation: each criterion is evaluated per scenario and task separately, pooling all comparable days across the 40 test seeds (coverage = summed hits / summed coverage days; Brier = mean per-day squared error; answered share = summed answered days / summed eligible days; timing difference = mean over paired days of rev3 error − rev2 error). Per-seed spread is reported alongside.
+
+These criteria are falsifiable checks on synthetic data only. Passing them does not validate P-RAR for people.
+
 ## 9. Conformance tests
 
 An implementation conforms only if all of these pass.
@@ -272,6 +300,13 @@ An implementation conforms only if all of these pass.
 | Should occurrence estimates decay under H4? | No, so only timing differs |
 | Which behaviors, and which is the companion | Decide from the Experimental Protocol |
 | Differences from the Protocol and Roadmap | Reconcile before freezing |
+
+## 12. Revision log
+
+| Version | Date | Changes |
+| --- | --- | --- |
+| `prar-v0.1-draft-rev2` | 30 December 2026 | Five candidates H1–H5, Induction weights, λ=1, evidence-percentile intervals, skip rule, evaluation protocol. |
+| `prar-v0.1-draft-rev3` | 31 December 2026 | (1) Candidate timing gate R ≥ 0.5 and nR² ≥ 3. (2) H5 companion feature = wrapped difference in hours from training mean, λ=0.1. (3) Occurrence probability = Induction-weighted average of active candidates; time still the selected candidate’s. (4) Interval = 80th percentile of the selected candidate’s past walk-forward errors once it has 10, else the rev 2 evidence method. (5) Report common-day and own-forecast days with share of days answered; §8.1 fixes success criteria before testing. |
 
 ## References
 

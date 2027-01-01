@@ -247,7 +247,7 @@ pub struct SpecVersion(pub String);
 
 impl Default for SpecVersion {
     fn default() -> Self {
-        Self("prar-v0.1-draft-rev2".to_string())
+        Self("prar-v0.1-draft-rev3".to_string())
     }
 }
 
@@ -262,7 +262,7 @@ pub struct PrarConfig {
     pub alpha: f64,
     /// Induction eta (proposed 2.0)
     pub eta: f64,
-    /// H5 ridge lambda (proposed 1.0)
+    /// H5 ridge lambda (proposed 0.1 in rev 3)
     pub lambda: f64,
     /// Readiness: min known days for occurrence (proposed 7)
     pub readiness_min_known_days: usize,
@@ -274,8 +274,12 @@ pub struct PrarConfig {
     pub candidate_min_occurrence_times: usize,
     /// Candidate activation min resultant length R for timing (proposed 0.5)
     pub candidate_min_resultant_length: f64,
+    /// Candidate activation min n*R^2 for timing (proposed 3)
+    pub candidate_min_resultant_squared_n: f64,
     /// H5 min training days (proposed 5)
     pub h5_min_training_days: usize,
+    /// Past walk-forward errors of the selected candidate required before using them for intervals (proposed 10)
+    pub interval_error_min_samples: usize,
     /// H3 recent window in known days / occurrence times (proposed 7)
     pub recent_window: usize,
     /// Interval percentile (proposed 80)
@@ -294,13 +298,15 @@ impl Default for PrarConfig {
             beta_b: 1.0,
             alpha: 0.2,
             eta: 2.0,
-            lambda: 1.0,
+            lambda: 0.1,
             readiness_min_known_days: 7,
             readiness_min_occurrence_times: 5,
             candidate_min_known_days: 3,
             candidate_min_occurrence_times: 3,
             candidate_min_resultant_length: 0.5,
+            candidate_min_resultant_squared_n: 3.0,
             h5_min_training_days: 5,
+            interval_error_min_samples: 10,
             recent_window: 7,
             interval_percentile: 80,
             weekend_weekday_indices: vec![5, 6],
@@ -334,7 +340,10 @@ impl PrarConfig {
         {
             return Err(ValidationError::InvalidConfig("candidate_min_resultant_length must be in [0,1]".into()));
         }
-        if self.h5_min_training_days == 0 || self.recent_window == 0 {
+        if !(self.candidate_min_resultant_squared_n > 0.0) || !self.candidate_min_resultant_squared_n.is_finite() {
+            return Err(ValidationError::InvalidConfig("candidate_min_resultant_squared_n must be > 0".into()));
+        }
+        if self.h5_min_training_days == 0 || self.recent_window == 0 || self.interval_error_min_samples == 0 {
             return Err(ValidationError::InvalidConfig("window/training thresholds must be >= 1".into()));
         }
         if self.interval_percentile == 0 || self.interval_percentile > 100 {

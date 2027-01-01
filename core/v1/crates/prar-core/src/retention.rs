@@ -5,6 +5,7 @@ use crate::assimilation::{
 };
 use crate::recognition::{collect_history, summarize_pattern};
 use crate::store::Store;
+use crate::time::{interval_around, nearest_rank_percentile};
 use crate::types::{
     AbstentionReason, BehaviorId, ForecastRecord, ForecastRequest, ForecastTask,
     PersonId, PrarConfig, Status, UtcMillis, ValidationError,
@@ -162,18 +163,72 @@ impl Engine {
         let mut interval_high_minute = None;
         let mut abstention_reasons = global_abstentions.clone();
 
-        if let Some(sel) = selected_occurrence {
-            if let Some(c) = candidates.iter().find(|c| c.candidate == sel) {
-                occurrence_probability = c.occurrence_probability;
+        // Rev 3 rule 3: occurrence probability is the Induction-weighted average of all
+        // active occurrence candidates (spec §5.3). Fail closed on non-finite terms.
+        if occ_weights.is_empty() {
+            if !abstention_reasons.contains(&AbstentionReason::NoActiveCandidate) {
+                abstention_reasons.push(AbstentionReason::NoActiveCandidate);
             }
-        } else if !abstention_reasons.contains(&AbstentionReason::NoActiveCandidate) {
-            abstention_reasons.push(AbstentionReason::NoActiveCandidate);
+        } else {
+            let mut weighted_sum = 0.0;
+            let mut weight_sum = 0.0;
+            let mut valid = true;
+            for (id, w) in &occ_weights {
+                let q = candidates
+                    .iter()
+                    .find(|c| c.candidate == *id)
+                    .and_then(|c| c.occurrence_probability);
+                match q {
+                    Some(qv) if w.is_finite() && qv.is_finite() => {
+                        weighted_sum += w * qv;
+                        weight_sum += w;
+                    }
+                    _ => {
+                        valid = false;
+                        break;
+                    }
+                }
+            }
+            if valid && weight_sum.is_finite() && weight_sum > 0.0 {
+                let avg = weighted_sum / weight_sum;
+                if avg.is_finite() {
+                    occurrence_probability = Some(avg.clamp(0.0, 1.0));
+                }
+            }
+            if occurrence_probability.is_none() && !abstention_reasons.contains(&AbstentionReason::NoActiveCandidate) {
+                abstention_reasons.push(AbstentionReason::NoActiveCandidate);
+            }
         }
+
+        // Time remains the selected timing candidate's; rev 3 rule 4 replaces its interval
+        // with the 80th percentile of that candidate's past walk-forward errors once >= 10.
         if let Some(sel) = selected_timing {
             if let Some(c) = candidates.iter().find(|c| c.candidate == sel) {
                 predicted_minute = c.predicted_minute;
                 interval_low_minute = c.interval_low_minute;
                 interval_high_minute = c.interval_high_minute;
+                if let Some(mu) = predicted_minute {
+                    let errors: Vec<f64> = state
+                        .timing_errors_for(sel)
+                        .iter()
+                        .copied()
+                        .filter(|v| v.is_finite())
+                        .collect();
+                    if errors.len() >= config.interval_error_min_samples {
+                        let mut sorted_errors = errors;
+                        if let Some(delta) = nearest_rank_percentile(&mut sorted_errors, config.interval_percentile) {
+                            if delta.is_finite() {
+                                let (lo, hi) = interval_around(mu, delta);
+                                interval_low_minute = Some(lo);
+                                interval_high_minute = Some(hi);
+                            } else {
+                                // Rev 3 fail-closed: no interval on invalid percentile.
+                                interval_low_minute = None;
+                                interval_high_minute = None;
+                            }
+                        }
+                    }
+                }
             }
         } else if !abstention_reasons.contains(&AbstentionReason::NoActiveCandidate) {
             abstention_reasons.push(AbstentionReason::NoActiveCandidate);

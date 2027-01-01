@@ -133,8 +133,9 @@ fn known_nearest_rank_80th_percentile_of_2_5_8_10_25_is_10() {
 
 #[test]
 fn known_h5_recovers_clean_relationship_with_tiny_lambda() {
-    // Clean synthetic relationship: target time = companion time + 60 minutes (mod 1440),
-    // with no weekend effect. H5's basis (1, cosφ, sinφ, w) represents this exactly.
+    // Rev 3 H5 basis: (1, Δh, w), where Δh is the companion's wrapped difference in hours
+    // from the training circular mean. Clean synthetic relationship near the mean:
+    // target = 480 + (companion - 420), no weekend effect.
     let mut config = PrarConfig::default();
     config.lambda = 1e-9;
     let mut eng = Engine::new();
@@ -142,8 +143,8 @@ fn known_h5_recovers_clean_relationship_with_tiny_lambda() {
 
     let mut next_id = 1u64;
     for day in 0..n_days {
-        let comp_min = ((day as i32 * 97 + 210).rem_euclid(1440)) as u16;
-        let target_min = ((comp_min as i32 + 60).rem_euclid(1440)) as u16;
+        let comp_min = (420 + (day as i32 - 7) * 15) as u16;
+        let target_min = (480 + (day as i32 - 7) * 15) as u16;
         let logged_at = UtcMillis(tau_for_day(day + 1).0 - 3_600_000);
         eng.store
             .append_event(rec(next_id, &person(), &companion(), day, comp_min, logged_at))

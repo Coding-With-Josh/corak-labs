@@ -1,0 +1,39 @@
+criterion,scenario,task,status,detail
+2_coverage_75_85,stable_routine,DayAhead,PASS,rev3 own-forecast coverage 0.7562 (1784 days) (common-day 0.7555 (1734 days)); required [0.75,0.85]
+3_brier_within_0p001_of_H1,stable_routine,DayAhead,MISS,rev3 common Brier Induction 0.059670 (1889d) vs H1 0.058143 (1889d), Δ +0.001528; own-forecast Induction 0.059608 vs H1 0.058079; allowed Δ <= +0.001
+2_coverage_75_85,stable_routine,Conditional,MISS,rev3 own-forecast coverage 0.7464 (1755 days) (common-day 0.7474 (1706 days)); required [0.75,0.85]
+3_brier_within_0p001_of_H1,stable_routine,Conditional,MISS,rev3 common Brier Induction 0.059565 (1859d) vs H1 0.058399 (1859d), Δ +0.001166; own-forecast Induction 0.059501 vs H1 0.058333; allowed Δ <= +0.001
+3_brier_within_0p001_of_H1,weekday_weekend_differences,DayAhead,MISS,rev3 common Brier Induction 0.062911 (1906d) vs H1 0.061264 (1906d), Δ +0.001647; own-forecast Induction 0.063126 vs H1 0.061493; allowed Δ <= +0.001
+4a_timing_no_worse_than_2min,weekday_weekend_differences,DayAhead,PASS,paired timing Δ +1.275 min (<= +2.0), answered days rev3 1911 / rev2 1911 = 1.0000 (>= 0.95)
+4b_answered_days_at_least_95pct,weekday_weekend_differences,DayAhead,PASS,paired timing Δ +1.275 min (<= +2.0), answered days rev3 1911 / rev2 1911 = 1.0000 (>= 0.95)
+3_brier_within_0p001_of_H1,weekday_weekend_differences,Conditional,MISS,rev3 common Brier Induction 0.063266 (1893d) vs H1 0.062090 (1893d), Δ +0.001176; own-forecast Induction 0.063512 vs H1 0.062346; allowed Δ <= +0.001
+4a_timing_no_worse_than_2min,weekday_weekend_differences,Conditional,PASS,paired timing Δ -0.143 min (<= +2.0), answered days rev3 1897 / rev2 1897 = 1.0000 (>= 0.95)
+4b_answered_days_at_least_95pct,weekday_weekend_differences,Conditional,PASS,paired timing Δ -0.143 min (<= +2.0), answered days rev3 1897 / rev2 1897 = 1.0000 (>= 0.95)
+2_coverage_75_85,sudden_shift,DayAhead,MISS,rev3 own-forecast coverage 0.7364 (1787 days) (common-day 0.7346 (1733 days)); required [0.75,0.85]
+3_brier_within_0p001_of_H1,sudden_shift,DayAhead,MISS,rev3 common Brier Induction 0.062561 (1898d) vs H1 0.060909 (1898d), Δ +0.001652; own-forecast Induction 0.062409 vs H1 0.060757; allowed Δ <= +0.001
+4a_timing_no_worse_than_2min,sudden_shift,DayAhead,PASS,paired timing Δ -0.010 min (<= +2.0), answered days rev3 1904 / rev2 1904 = 1.0000 (>= 0.95)
+4b_answered_days_at_least_95pct,sudden_shift,DayAhead,PASS,paired timing Δ -0.010 min (<= +2.0), answered days rev3 1904 / rev2 1904 = 1.0000 (>= 0.95)
+2_coverage_75_85,sudden_shift,Conditional,MISS,rev3 own-forecast coverage 0.7228 (1775 days) (common-day 0.7227 (1720 days)); required [0.75,0.85]
+3_brier_within_0p001_of_H1,sudden_shift,Conditional,MISS,rev3 common Brier Induction 0.061177 (1883d) vs H1 0.059895 (1883d), Δ +0.001281; own-forecast Induction 0.061027 vs H1 0.059745; allowed Δ <= +0.001
+4a_timing_no_worse_than_2min,sudden_shift,Conditional,PASS,paired timing Δ +0.074 min (<= +2.0), answered days rev3 1889 / rev2 1889 = 1.0000 (>= 0.95)
+4b_answered_days_at_least_95pct,sudden_shift,Conditional,PASS,paired timing Δ +0.074 min (<= +2.0), answered days rev3 1889 / rev2 1889 = 1.0000 (>= 0.95)
+2_coverage_75_85,gradual_drift,DayAhead,MISS,rev3 own-forecast coverage 0.6706 (1788 days) (common-day 0.6828 (1740 days)); required [0.75,0.85]
+3_brier_within_0p001_of_H1,gradual_drift,DayAhead,MISS,rev3 common Brier Induction 0.060363 (1899d) vs H1 0.058558 (1899d), Δ +0.001805; own-forecast Induction 0.060363 vs H1 0.058558; allowed Δ <= +0.001
+4a_timing_no_worse_than_2min,gradual_drift,DayAhead,PASS,paired timing Δ -0.011 min (<= +2.0), answered days rev3 1899 / rev2 1899 = 1.0000 (>= 0.95)
+4b_answered_days_at_least_95pct,gradual_drift,DayAhead,PASS,paired timing Δ -0.011 min (<= +2.0), answered days rev3 1899 / rev2 1899 = 1.0000 (>= 0.95)
+2_coverage_75_85,gradual_drift,Conditional,MISS,rev3 own-forecast coverage 0.6659 (1778 days) (common-day 0.6778 (1729 days)); required [0.75,0.85]
+3_brier_within_0p001_of_H1,gradual_drift,Conditional,MISS,rev3 common Brier Induction 0.060176 (1889d) vs H1 0.058861 (1889d), Δ +0.001315; own-forecast Induction 0.060176 vs H1 0.058861; allowed Δ <= +0.001
+4a_timing_no_worse_than_2min,gradual_drift,Conditional,PASS,paired timing Δ +0.060 min (<= +2.0), answered days rev3 1889 / rev2 1889 = 1.0000 (>= 0.95)
+4b_answered_days_at_least_95pct,gradual_drift,Conditional,PASS,paired timing Δ +0.060 min (<= +2.0), answered days rev3 1889 / rev2 1889 = 1.0000 (>= 0.95)
+3_brier_within_0p001_of_H1,two_time_modes,DayAhead,MISS,rev3 common Brier Induction 0.128031 (1900d) vs H1 0.126291 (1900d), Δ +0.001740; own-forecast Induction 0.128328 vs H1 0.126600; allowed Δ <= +0.001
+3_brier_within_0p001_of_H1,two_time_modes,Conditional,MISS,rev3 common Brier Induction 0.127000 (1873d) vs H1 0.125756 (1873d), Δ +0.001243; own-forecast Induction 0.127312 vs H1 0.126071; allowed Δ <= +0.001
+3_brier_within_0p001_of_H1,missing_logs,DayAhead,MISS,rev3 common Brier Induction 0.084980 (1337d) vs H1 0.083457 (1337d), Δ +0.001524; own-forecast Induction 0.085029 vs H1 0.083458; allowed Δ <= +0.001
+3_brier_within_0p001_of_H1,missing_logs,Conditional,MISS,rev3 common Brier Induction 0.083110 (1242d) vs H1 0.081959 (1242d), Δ +0.001152; own-forecast Induction 0.083264 vs H1 0.082063; allowed Δ <= +0.001
+3_brier_within_0p001_of_H1,midnight_crossing,DayAhead,MISS,rev3 common Brier Induction 0.049970 (1885d) vs H1 0.048309 (1885d), Δ +0.001661; own-forecast Induction 0.049865 vs H1 0.048208; allowed Δ <= +0.001
+3_brier_within_0p001_of_H1,midnight_crossing,Conditional,PASS,rev3 common Brier Induction 0.075107 (1143d) vs H1 0.074841 (1143d), Δ +0.000265; own-forecast Induction 0.074871 vs H1 0.074609; allowed Δ <= +0.001
+3_brier_within_0p001_of_H1,companion_dependence,DayAhead,MISS,rev3 common Brier Induction 0.066208 (1905d) vs H1 0.064555 (1905d), Δ +0.001653; own-forecast Induction 0.066515 vs H1 0.064882; allowed Δ <= +0.001
+3_brier_within_0p001_of_H1,companion_dependence,Conditional,MISS,rev3 common Brier Induction 0.067793 (1896d) vs H1 0.066644 (1896d), Δ +0.001149; own-forecast Induction 0.068130 vs H1 0.066997; allowed Δ <= +0.001
+1_no_pattern_time_under_10pct,no_pattern,DayAhead,MISS,rev3 timing answered share 0.1282 (243/1895) < 0.10
+3_brier_within_0p001_of_H1,no_pattern,DayAhead,MISS,rev3 common Brier Induction 0.259402 (1888d) vs H1 0.256690 (1888d), Δ +0.002711; own-forecast Induction 0.259498 vs H1 0.256811; allowed Δ <= +0.001
+1_no_pattern_time_under_10pct,no_pattern,Conditional,MISS,rev3 timing answered share 0.3397 (572/1684) < 0.10
+3_brier_within_0p001_of_H1,no_pattern,Conditional,MISS,rev3 common Brier Induction 0.254487 (1630d) vs H1 0.252792 (1630d), Δ +0.001695; own-forecast Induction 0.254665 vs H1 0.252977; allowed Δ <= +0.001

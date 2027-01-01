@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
   "crates/prar-core",
+  "crates/prar-core-rev2",
   "crates/prar-bench",
 ]
 
@@ -13,3 +14,4 @@ publish = false
 
 [workspace.dependencies]
 prar-core = { path = "crates/prar-core" }
+prar_core_rev2 = { path = "crates/prar-core-rev2" }

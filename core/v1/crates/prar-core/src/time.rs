@@ -108,6 +108,16 @@ pub fn nearest_rank_percentile(values: &mut [f64], percentile: u8) -> Option<f64
     Some(values[idx])
 }
 
+/// Signed wrapped difference a - b in minutes, in (-720, 720] (spec §5.2 rev 3 H5 feature).
+pub fn wrapped_diff_minutes(a_minutes: f64, b_minutes: f64) -> f64 {
+    let d = (a_minutes - b_minutes).rem_euclid(MINUTES_PER_DAY);
+    if d >= MINUTES_PER_DAY / 2.0 {
+        d - MINUTES_PER_DAY
+    } else {
+        d
+    }
+}
+
 pub fn interval_around(mu: f64, delta: f64) -> (f64, f64) {
     let low = (mu - delta).rem_euclid(MINUTES_PER_DAY);
     let high = (mu + delta).rem_euclid(MINUTES_PER_DAY);

@@ -7,3 +7,4 @@ publish.workspace = true
 
 [dependencies]
 prar-core.workspace = true
+prar_core_rev2.workspace = true
